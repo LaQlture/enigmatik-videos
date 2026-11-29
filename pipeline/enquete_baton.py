@@ -1,0 +1,274 @@
+"""Enquête Enigmatik en style « personnages simples » (fond violet, personnages en couleur, accent jaune).
+
+Contenu : contenu/<date>_<nom>.json (type "enquete_baton"). Chaque phrase du récit a un « plan » visuel.
+Sans "audio" dans le JSON : aperçu SANS voix (durées estimées) pour valider avant de payer la voix.
+Avec "audio" + "mots" (prise ElevenLabs unique + transcription words.json) : la voix est découpée phrase par
+phrase et chaque morceau calé sur son plan.
+Texte à faire lire : python3 pipeline/enquete_baton.py contenu/<fichier>.json --texte
+Rendu : python3 pipeline/enquete_baton.py contenu/<fichier>.json  → videos/<date>_<nom>.mp4
+"""
+import json, math, os, subprocess, sys
+import cairo
+import numpy as np
+from PIL import Image, ImageDraw
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import style_baton as B
+from style_baton import W, H, FPS, GROUND, GOLD, RED, ease, eout, fade, font
+from common import Track, mixdown, load, SR, WHOOSH, POP
+from enquete_audio import aligner, point_calme, charger_mots
+from enquete import CHORDS
+
+CREME = (255, 243, 225); JAUNE = (255, 214, 10); CORAIL = (255, 107, 107); ENCRE = (28, 16, 48)
+PILL = {"gardien": (92, 200, 250), "menage": (97, 219, 168), "guide": (255, 140, 115)}
+XF = 0.25                                                     # fondu enchaîné entre plans (s)
+
+
+def wrap(text, f, maxw):
+    lines, cur = [], ""
+    for w in text.split():
+        t = (cur + " " + w).strip()
+        if f.getlength(t) <= maxw or not cur: cur = t
+        else: lines.append(cur); cur = w
+    return lines + ([cur] if cur else [])
+
+
+class Ops:
+    """Textes à poser par-dessus le dessin cairo."""
+    def __init__(self): self.l = []
+    def txt(self, s, cx, cy, size, col=CREME, a=1.0, weight="Black", pill=None): self.l.append(("t", s, cx, cy, size, col, a, weight, pill))
+    def para(self, s, cx, cy, maxw, size, col=CREME, a=1.0, weight="Black", stroke=0): self.l.append(("p", s, cx, cy, maxw, size, col, a, weight, stroke))
+
+    def draw(self, im):
+        for o in self.l:
+            if o[0] == "t":
+                _, s, cx, cy, size, col, a, weight, pill = o
+                B.texte(im, s, cx, cy, size, col, a, 0.01, weight, pill)
+            else:
+                _, s, cx, cy, maxw, size, col, a, weight, stroke = o
+                if a <= 0.01: continue
+                f = font(size, weight); lines = wrap(s, f, maxw); lh = size * 1.22
+                lay = Image.new("RGBA", (W, int(lh * len(lines) + size)), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+                for k, ln in enumerate(lines):
+                    d.text((cx, size * 0.6 + k * lh), ln, font=f, fill=col + (int(255 * a),), anchor="mm",
+                           stroke_width=stroke, stroke_fill=(20, 10, 36, int(255 * a)))
+                im.alpha_composite(lay, (0, int(cy - lay.height / 2)))
+
+
+def bulle(cr, ops, s, cx, cy, maxw, tail, a, size=40):
+    """Bulle de dialogue crème avec une pointe vers (tail)."""
+    if a <= 0.01: return
+    f = font(size, "Bold"); lines = wrap(s, f, maxw); lh = size * 1.25
+    w = max(f.getlength(l) for l in lines) + 70; h = lh * len(lines) + 50
+    x0, y0 = cx - w / 2, cy - h / 2; r = 34
+    cr.set_source_rgba(0, 0, 0, 0.25 * a); cr.new_sub_path()
+    for (px, py, a0) in ((x0 + w - r, y0 + r + 8, -90), (x0 + w - r, y0 + h - r + 8, 0), (x0 + r, y0 + h - r + 8, 90), (x0 + r, y0 + r + 8, 180)):
+        cr.arc(px + 6, py, r, math.radians(a0), math.radians(a0 + 90))
+    cr.close_path(); cr.fill()
+    cr.set_source_rgba(1.0, 0.95, 0.88, a); cr.new_sub_path()
+    for (px, py, a0) in ((x0 + w - r, y0 + r, -90), (x0 + w - r, y0 + h - r, 0), (x0 + r, y0 + h - r, 90), (x0 + r, y0 + r, 180)):
+        cr.arc(px, py, r, math.radians(a0), math.radians(a0 + 90))
+    cr.close_path(); cr.fill()
+    bx = min(max(tail[0], x0 + 60), x0 + w - 60)
+    cr.move_to(bx - 24, y0 + h - 2); cr.line_to(bx + 24, y0 + h - 2); cr.line_to(tail[0], tail[1]); cr.close_path(); cr.fill()
+    ops.para(s, cx, cy + 4, maxw, size, ENCRE, a, "Bold")
+
+
+class EnqueteBaton:
+    def __init__(self, c, base):
+        self.c, self.base = c, base; self.apercu = not c.get("audio")
+        self.sus = c["suspects"]
+
+    # ---------- texte lu ----------
+    def unites(self):
+        c = self.c; u = [("hook", c["accroche"])] + [(f"r{i}", r.get("tts", r["texte"])) for i, r in enumerate(c["recit"])]
+        for i, s in enumerate(self.sus): u += [(f"n{i}", s["intro"]), (f"s{i}", s.get("tts", s["dit"]))]
+        return u + [("carnet", c["carnet"]), ("fin", c["fin"])]
+
+    def texte_a_lire(self):
+        return "\n\n".join(t for _, t in self.unites())
+
+    # ---------- voix ----------
+    def voix(self, work):
+        self.D = {}
+        if self.apercu:
+            for k, t in self.unites(): self.D[k] = round(0.35 + len(t) / 15.5, 2)
+            return
+        c = self.c; full = load(os.path.join(self.base, c["audio"])); mots = charger_mots(os.path.join(self.base, c["mots"]))
+        units = self.unites(); st = aligner(units, mots); total = len(full) / SR
+        cut = {k: point_calme(full, st[k]) for k, _ in units}
+        for j, (k, _) in enumerate(units):
+            a = cut[k]; b = cut[units[j + 1][0]] if j + 1 < len(units) else total
+            seg = full[int(a * SR): int(b * SR)]
+            env = np.convolve(np.abs(seg), np.ones(441) / 441, mode="same"); nz = np.nonzero(env > 0.03 * env.max())[0]
+            if len(nz): seg = seg[max(0, nz[0] - int(0.03 * SR)): nz[-1] + int(0.12 * SR)]
+            p = f"{work}/{k}.wav"; open(p + ".f32", "wb").write(seg.astype(np.float32).tobytes())
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", p + ".f32", p], check=True)
+            os.remove(p + ".f32"); self.D[k] = round(len(seg) / SR, 3)
+            if k.startswith("s"):                                    # enveloppe pour la bouche
+                e = np.abs(seg); n = len(e) // (SR // FPS)
+                env = np.array([e[i * (SR // FPS):(i + 1) * (SR // FPS)].mean() for i in range(n)])
+                setattr(self, f"env_{k}", env / (env.max() + 1e-9))
+
+    # ---------- montage ----------
+    def plan(self):
+        D = self.D; out = [("hook", 0.15 + D["hook"] + 0.7, {})]
+        for i, r in enumerate(self.c["recit"]): out.append((r["plan"], 0.15 + D[f"r{i}"] + 0.3, {"i": i}))
+        for i in range(len(self.sus)):
+            tq = 0.35; ts = tq + D[f"n{i}"] + 0.15
+            out.append(("sus", ts + D[f"s{i}"] + 0.6, {"i": i, "tq": tq, "ts": ts}))
+        out.append(("indices", 0.3 + D["carnet"] + 2.4, {}))
+        out.append(("fin", 0.3 + D["fin"] + 2.8, {}))
+        t = 0.0; self.tl = []
+        for name, d, kw in out:
+            d = round(d * FPS) / FPS; self.tl.append((name, t, d, kw)); t += d
+        self.total = t
+
+    def voix_debut(self, name, kw):
+        """Instant (dans le plan) où commence chaque morceau de voix."""
+        if name == "hook": return [("hook", 0.15)]
+        if name == "sus": return [(f"n{kw['i']}", kw["tq"]), (f"s{kw['i']}", kw["ts"])]
+        if name == "indices": return [("carnet", 0.3)]
+        if name == "fin": return [("fin", 0.3)]
+        return [(f"r{kw['i']}", 0.15)]
+
+    # ---------- dessin d'un plan ----------
+    def scene(self, name, lt, dur, kw, cr, ops):
+        c = self.c; sub = None
+        if name == "hook":
+            B.fond(cr, (540, GROUND - 200, 560))
+            x = -130 + 420 * eout(lt / 2.0)
+            B.baton(cr, x, 1.05, phase=lt * 7.5 if lt < 1.9 else None, acc="inspecteur", pose="loupe" if lt > 2.1 else None, t=lt)
+            ops.txt(c["titre"][0], 540, 250, 64, CREME, fade(lt, 0.1, 99)); ops.txt(c["titre"][1], 540, 334, 92, JAUNE, fade(lt, 0.3, 99))
+            ops.para(c["accroche"].upper(), 600, 620, 820, 50, CREME, ease((lt - 0.5) / 0.4), "Black", 0)
+        elif name == "facade":
+            B.fond(cr, (540, GROUND - 300, 700)); B.musee(cr, 540, GROUND)
+            B.baton(cr, 180 + 90 * math.sin(lt * 0.7), 0.45, phase=lt * 6, acc="gardien", t=lt)
+            ops.txt("23 h 40", 540, 340, 110, JAUNE, fade(lt, 0.2, 99)); sub = kw["i"]
+        elif name in ("vitrine", "disparu"):
+            B.fond(cr, (640, GROUND - 450, 560)); B.socle(cr, 640, 1.0, 0.0, lt)
+            if name == "disparu":                                   # contour du diamant manquant, en pointillés
+                y = GROUND - 440; cr.set_source_rgba(*GOLD, 0.9 * ease(lt / 0.5)); cr.set_line_width(5); cr.set_dash([14, 10])
+                cr.move_to(588, y - 18); cr.line_to(614, y - 44); cr.line_to(666, y - 44); cr.line_to(692, y - 18); cr.line_to(640, y + 50); cr.close_path(); cr.stroke(); cr.set_dash([])
+            gx = (-120 + 400 * eout(lt / 1.8)) if name == "vitrine" else 280
+            B.baton(cr, gx, 1.0, phase=lt * 7.5 if (name == "vitrine" and lt < 1.7) else None, acc="gardien", t=lt)
+            lab = "VIDE !" if name == "vitrine" else "DISPARU !"
+            la = ease((lt - (1.2 if name == "vitrine" else 0.3)) / 0.35)
+            if la > 0: B.etiquette(cr, None, lab, 640, 560, GROUND - 470, CORAIL, la); ops.txt(lab, 640, 560, 34, ENCRE, la, "Black", CORAIL)
+            if name == "disparu": ops.txt("Le diamant", 540, 330, 72, CREME, fade(lt, 0.1, 99))
+            sub = kw["i"]
+        elif name == "rapport":
+            B.fond(cr, (540, 760, 600)); B.carte(cr, 540, 780, ease(lt / 0.5), surl=ease((lt - 0.9) / 0.6))
+            ops.txt("RAPPORT D'ALARME", 540, 505, 30, CREME, ease(lt / 0.5))
+            ops.txt("Alarme coupée à 23 h 38", 540, 863, 27, ENCRE, ease((lt - 1.2) / 0.4)); sub = kw["i"]
+        elif name == "secret":
+            B.fond(cr, (540, GROUND - 250, 600)); B.baton(cr, 540, 1.1, acc="gardien", t=lt)
+            bulle(cr, ops, "Chut…", 700, 700, 400, (590, GROUND - 380), ease((lt - 0.3) / 0.3), 54)
+            ops.txt("Il n'en parle à personne", 540, 330, 54, CREME, fade(lt, 0.4, 99)); sub = kw["i"]
+        elif name in ("reunion", "annonce", "interroge"):
+            B.fond(cr, (620, GROUND - 200, 640))
+            xs = [470, 690, 900]
+            for k, s in enumerate(self.sus):
+                ap = ease((lt - 0.2 - k * 0.25) / 0.45) if name == "reunion" else 1.0
+                B.baton(cr, xs[k], 0.9, acc=s["acc"], face=-1, a=ap, pose="seau" if s["acc"] == "menage" else None, t=lt + k)
+                if name == "interroge":
+                    la = ease((lt - 0.3 - k * 0.35) / 0.35)
+                    if la > 0:
+                        ty = 680 + (k % 2) * 76; B.etiquette(cr, None, "", xs[k], ty, GROUND - 330, PILL[s["acc"]], la)
+                        ops.txt(s["nom"].upper(), xs[k], ty, 28, ENCRE, la, "Black", PILL[s["acc"]])
+            ix = (-130 + 330 * eout(lt / 1.5)) if name == "reunion" else 200
+            B.baton(cr, ix, 1.0, phase=lt * 7.5 if (name == "reunion" and lt < 1.4) else None, acc="inspecteur", t=lt,
+                    pose="pointe" if name == "interroge" else None, talk=(0.6 + 0.4 * math.sin(lt * 18)) if name == "annonce" and lt < dur - 0.4 else 0)
+            if name == "reunion": ops.txt("Le lendemain", 540, 330, 72, CREME, fade(lt, 0.2, 99))
+            if name == "annonce": bulle(cr, ops, self.c["recit"][kw["i"]]["bulle"], 470, 640, 640, (230, GROUND - 400), ease((lt - 0.2) / 0.3), 46)
+            if name != "annonce": sub = kw["i"]
+        elif name == "sus":
+            i = kw["i"]; s = self.sus[i]; B.fond(cr, (640, GROUND - 260, 600))
+            B.baton(cr, 210, 0.95, acc="inspecteur", pose="loupe", t=lt)
+            env = getattr(self, f"env_s{i}", None); fi = int((lt - kw["ts"]) * FPS)
+            talk = (env[fi] * 1.4 if env is not None and 0 <= fi < len(env) else
+                    ((0.5 + 0.5 * math.sin(lt * 17)) if self.apercu and kw["ts"] <= lt < dur - 0.6 else 0))
+            p = eout((lt - 0.05) / 0.45)
+            B.baton(cr, 700 + (1 - p) * 500, 1.15, acc=s["acc"], face=-1, pose="seau" if s["acc"] == "menage" else None, t=lt, talk=talk)
+            ops.txt(f"SUSPECT {i + 1}/3", 540, 210, 34, (190, 170, 235), fade(lt, 0.0, 99))
+            ops.txt(s["nom"].upper(), 540, 282, 44, ENCRE, ease(lt / 0.3), "Black", PILL[s["acc"]])
+            bulle(cr, ops, s["dit"], 560, 620, 760, (680, GROUND - 450), ease((lt - kw["ts"] + 0.15) / 0.3), 40)
+        elif name == "indices":
+            B.fond(cr, (540, 700, 640))
+            ops.txt("LES INDICES", 540, 300, 76, JAUNE, ease(lt / 0.4))
+            for k, s in enumerate(self.c["indices"]):
+                a = ease((lt - 0.5 - k * 0.6) / 0.4); y = 520 + k * 210
+                if a <= 0: continue
+                cr.set_source_rgba(0.36, 0.25, 0.56, a); x0 = 90 + (1 - a) * 60
+                cr.new_sub_path(); r = 40
+                for (px, py, a0) in ((x0 + 900 - r, y - 75 + r, -90), (x0 + 900 - r, y + 75 - r, 0), (x0 + r, y + 75 - r, 90), (x0 + r, y - 75 + r, 180)):
+                    cr.arc(px, py, r, math.radians(a0), math.radians(a0 + 90))
+                cr.close_path(); cr.fill()
+                cr.set_source_rgba(*GOLD, a); cr.arc(x0 + 85, y, 44, 0, 2 * math.pi); cr.fill()
+                ops.txt(str(k + 1), x0 + 85, y, 50, ENCRE, a)
+                ops.para(s, x0 + 160 + 360, y, 680, 42, CREME, a, "Bold")
+            sub = "carnet"
+        elif name == "fin":
+            B.fond(cr, (540, GROUND - 250, 600))
+            for k, (sx, s) in enumerate(zip([300, 540, 780], self.sus)):
+                B.baton(cr, sx, 0.85, acc=s["acc"], a=0.55, pose="seau" if s["acc"] == "menage" else None, t=lt + k)
+                ops.txt(s["nom"].upper(), sx, GROUND + (130 if k == 1 else 70), 26, ENCRE, ease((lt - 0.3) / 0.4) * 0.9, "Black", PILL[s["acc"]])
+            q = eout((lt - 0.3) / 0.5)
+            g = cairo.RadialGradient(540, 640, 0, 540, 640, 260); g.add_color_stop_rgba(0, *GOLD, 0.3 * q); g.add_color_stop_rgba(1, *GOLD, 0)
+            cr.set_source(g); cr.arc(540, 640, 260, 0, 2 * math.pi); cr.fill()
+            ops.txt("?", 540, 650, 220, JAUNE, q)
+            ops.para(self.c["question_fin"], 540, 330, 900, 70, CREME, ease(lt / 0.4))
+            ops.txt("TA RÉPONSE EN COMMENTAIRE", 540, 1480, 34, ENCRE, ease((lt - 1.0) / 0.4), "Black", JAUNE)
+        # sous-titre
+        if sub is not None:
+            s = self.c["recit"][sub]["texte"] if isinstance(sub, int) else self.c[sub]
+            ops.para(s, 540, 1430, 900, 46, CREME, ease((lt - 0.1) / 0.25), "Black", 5)
+
+    def frame(self, t):
+        k = max(j for j, (_, t0, _, _) in enumerate(self.tl) if t >= t0 - 1e-9)
+        name, t0, d, kw = self.tl[k]; lt = t - t0
+        img = self.rendu(name, lt, d, kw)
+        if k > 0 and lt < XF:                                         # fondu enchaîné
+            pn, p0, pd, pk = self.tl[k - 1]
+            img = Image.blend(self.rendu(pn, pd + lt, pd, pk), img, ease(lt / XF))
+        return img
+
+    def rendu(self, name, lt, dur, kw):
+        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); cr = cairo.Context(surf); ops = Ops()
+        self.scene(name, lt, dur, kw, cr, ops)
+        buf = np.ndarray((H, W, 4), np.uint8, surf.get_data())
+        im = Image.fromarray(buf[:, :, [2, 1, 0, 3]].copy(), "RGBA"); ops.draw(im)
+        return im.convert("RGB")
+
+    # ---------- son ----------
+    def audio(self, work, wav):
+        tr = Track(self.total)
+        for name, t0, d, kw in self.tl:
+            if t0 > 0: tr.add(tr.sfx, WHOOSH, t0, 0.08)
+            if not self.apercu:
+                for key, off in self.voix_debut(name, kw): tr.add(tr.voice, load(f"{work}/{key}.wav"), t0 + off)
+        tr.sfx *= self.c.get("volume_bruitages", 0.3)
+        if self.apercu: tr.voice[:100] = 1e-4
+        mixdown(tr, wav, music_gain=0.35 if self.c.get("musique", True) else 0.0, soft=True, chords=CHORDS, bpm=78)
+
+
+def main(src):
+    c = json.load(open(src)); base = os.path.dirname(os.path.abspath(src))
+    nom = os.path.basename(src)[:-5]; work = f"/tmp/enigmatik/{nom}"; os.makedirs(work, exist_ok=True)
+    o = EnqueteBaton(c, base); o.voix(work); o.plan()
+    out = os.path.join(base, "..", "videos", nom + ".mp4"); out = os.path.abspath(out)
+    if "--images" in sys.argv:
+        for name, t0, d, kw in o.tl: o.frame(t0 + d * 0.7).save(f"{work}/plan_{t0:05.1f}_{name}.jpg", quality=85)
+        print(work); return
+    o.audio(work, f"{work}/mix.wav")
+    p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                          "-i", f"{work}/mix.wav", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+                          "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out + ".tmp.mp4"], stdin=subprocess.PIPE)
+    for f in range(int(o.total * FPS)): p.stdin.write(o.frame(f / FPS).tobytes())
+    p.stdin.close(); p.wait(); os.replace(out + ".tmp.mp4", out)
+    print(json.dumps({"video": out, "duree": round(o.total, 1), "apercu": o.apercu}))
+
+
+if __name__ == "__main__":
+    if "--texte" in sys.argv:
+        c = json.load(open(sys.argv[1])); print(EnqueteBaton(c, ".").texte_a_lire())
+    else: main(sys.argv[1])
