@@ -1,10 +1,14 @@
 {
  "type": "enquete",
- "date": "2026-12-01",
+ "date": "2026-11-27",
  "titre": "Panne au manoir",
- "audio": "voix/2026-12-01_enquete.mp3",
- "mots": "voix/2026-12-01_enquete_mots.json",
- "voix_elevenlabs": {"voice_id": "eaGBbHXreemvYFjnRcMw", "nom": "Tomas", "model_id": "eleven_v4"},
+ "audio": "voix/2026-11-27_enquete.mp3",
+ "mots": "voix/2026-11-27_enquete_mots.json",
+ "voix_elevenlabs": {
+  "voice_id": "eaGBbHXreemvYFjnRcMw",
+  "nom": "Tomas",
+  "model_id": "eleven_v4"
+ },
  "accroche": "Si tu résous cette énigme, tu es un bon inspecteur.",
  "recit": [
   "Une nuit d'orage, au manoir Delacroix.",
@@ -16,15 +20,41 @@
   "Cette nuit-là, il n'y avait que trois personnes dans le manoir.",
   "L'inspecteur les interroge, une par une."
  ],
- "plans": ["large", "fenetre", "large", "large", "tableau", "suivre", "large", "large"],
- "panne": [1, 3],
+ "plans": [
+  "large",
+  "fenetre",
+  "large",
+  "large",
+  "tableau",
+  "suivre",
+  "large",
+  "large"
+ ],
+ "panne": [
+  1,
+  3
+ ],
  "inspecteur": {
-  "4": [900, "debout"],
-  "5": [720, "loupe_haut"],
-  "6": [640, "debout"],
-  "7": [640, "debout"]
+  "4": [
+   900,
+   "debout"
+  ],
+  "5": [
+   720,
+   "loupe_haut"
+  ],
+  "6": [
+   640,
+   "debout"
+  ],
+  "7": [
+   640,
+   "debout"
+  ]
  },
- "evenements": {"tableau": 4},
+ "evenements": {
+  "tableau": 4
+ },
  "suspects": [
   {
    "perso": "majordome",
@@ -50,9 +80,18 @@
  ],
  "carnet": "L'inspecteur referme son carnet. Il sait déjà qui ment.",
  "recap": [
-  {"icone": "orage", "texte": "Un orage toute la soirée"},
-  {"icone": "courant", "texte": "Plus de courant de 22 h à minuit"},
-  {"icone": "cadre", "texte": "Le tableau disparaît dans le noir"}
+  {
+   "icone": "orage",
+   "texte": "Un orage toute la soirée"
+  },
+  {
+   "icone": "courant",
+   "texte": "Plus de courant de 22 h à minuit"
+  },
+  {
+   "icone": "cadre",
+   "texte": "Le tableau disparaît dans le noir"
+  }
  ],
  "fin": "Et toi ? Qui a volé le tableau ? Écris ta réponse en commentaire… et regarde si les autres ont trouvé.",
  "reponse": "Le neveu (pas de télé sans courant)",

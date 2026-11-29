@@ -20,6 +20,7 @@ RED = (1.0, 0.42, 0.42)                    # corail
 TEINTE = {"inspecteur": (1.0, 0.95, 0.88), "gardien": (0.36, 0.78, 0.98), "menage": (0.38, 0.86, 0.66),
           "guide": (1.0, 0.55, 0.45), None: (1.0, 0.95, 0.88)}
 _fc = {}
+EXTRA_ACCS = {}                            # accessoires ajoutés par decors.py
 
 
 def font(size, weight="SemiBold"):
@@ -99,6 +100,8 @@ def baton(cr, x, s=1.0, phase=None, face=1, acc=None, a=1.0, pose=None, t=0.0, g
     if talk > 0.05:                                                                                 # bouche qui parle
         cr.save(); cr.translate(hx + 7 * s * face, hy + 16 * s); cr.scale(1, max(0.15, min(1, talk))); cr.arc(0, 0, 9 * s, 0, 2 * math.pi); cr.restore(); cr.fill()
     hand = bf[-1]
+    if acc in EXTRA_ACCS:
+        EXTRA_ACCS[acc](cr, x, hx, hy, hand, s, face, a, gy); return
     if acc == "inspecteur":                                  # chapeau feutre
         cr.set_source_rgba(0.55, 0.36, 0.2, a)
         cr.rectangle(hx - 52 * s, hy - 28 * s, 104 * s, 10 * s); cr.fill()

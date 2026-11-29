@@ -1,111 +1,106 @@
 {
- "type": "enquete",
+ "type": "enquete_baton",
  "date": "2026-11-29",
- "titre": "Le chalet enneigé",
- "audio": "voix/2026-11-29_enquete.mp3",
- "mots": "voix/2026-11-29_enquete_mots.json",
+ "titre": [
+  "L'ÉNIGME",
+  "DU MUSÉE"
+ ],
  "voix_elevenlabs": {
   "voice_id": "eaGBbHXreemvYFjnRcMw",
   "nom": "Tomas",
   "model_id": "eleven_v4"
  },
- "decor": "chalet",
- "orage": false,
- "neige": [
-  0,
-  2
- ],
- "accroche": "Si tu trouves le menteur, tu es un vrai inspecteur.",
+ "accroche": "Si tu trouves le voleur, tu es plus fort que l'inspecteur.",
  "recit": [
-  "Un chalet perdu dans la montagne, en plein hiver.",
-  "Toute la nuit, il a neigé sans s'arrêter.",
-  "À six heures du matin, la neige cesse enfin de tomber.",
-  "À huit heures, le propriétaire découvre son coffre-fort grand ouvert.",
-  "Sa montre en or a disparu.",
-  "Dehors, la neige est intacte : pas une seule trace de pas autour du chalet.",
-  "Le voleur est donc encore à l'intérieur.",
-  "Cette nuit-là, trois invités dormaient au chalet.",
-  "L'inspecteur les interroge, un par un."
- ],
- "plans": [
-  "large",
-  "fenetre",
-  "fenetre",
-  "tableau",
-  "tableau",
-  "fenetre",
-  "suivre",
-  "large",
-  "large"
- ],
- "bandeaux": [
   {
-   "texte": "NEIGE TOUTE LA NUIT  → 6 h",
-   "de": 1,
-   "a": 2
+   "texte": "Il est 23 h 40. Le musée est fermé depuis deux heures.",
+   "tts": "Il est vingt-trois heures quarante. Le musée est fermé depuis deux heures.",
+   "plan": "lieu",
+   "ecran": "23 h 40",
+   "passant": "gardien"
+  },
+  {
+   "texte": "Pendant sa ronde, le gardien découvre une vitrine vide.",
+   "plan": "objet",
+   "etat": "vide",
+   "perso": "gardien",
+   "etiquette": "VIDE !"
+  },
+  {
+   "texte": "Le diamant le plus précieux du musée a disparu.",
+   "plan": "objet",
+   "etat": "disparu",
+   "perso": "gardien",
+   "entre": false,
+   "etiquette": "DISPARU !",
+   "ecran": "Le diamant"
+  },
+  {
+   "texte": "D'après le rapport, l'alarme a été coupée à 23 h 38.",
+   "tts": "D'après le rapport, l'alarme a été coupée à vingt-trois heures trente-huit.",
+   "plan": "document",
+   "titre": "Rapport d'alarme",
+   "ligne": "Alarme coupée à 23 h 38"
+  },
+  {
+   "texte": "Le gardien prévient la police, mais n'en parle à personne d'autre.",
+   "plan": "perso",
+   "perso": "gardien",
+   "bulle": "Chut…",
+   "ecran": "Il n'en parle à personne"
+  },
+  {
+   "texte": "Le lendemain, l'inspecteur réunit les trois employés présents la veille.",
+   "plan": "reunion",
+   "ecran": "Le lendemain"
+  },
+  {
+   "texte": "Il leur dit seulement : « Un objet a été volé cette nuit. »",
+   "plan": "annonce",
+   "bulle": "Un objet a été volé cette nuit."
+  },
+  {
+   "texte": "Puis il les interroge, un par un.",
+   "plan": "interroge"
   }
  ],
- "inspecteur": {
-  "4": [
-   900,
-   "debout"
-  ],
-  "5": [
-   420,
-   "loupe_haut"
-  ],
-  "6": [
-   560,
-   "debout"
-  ],
-  "7": [
-   640,
-   "debout"
-  ]
- },
- "evenements": {
-  "tableau": 3,
-  "fenetre": 5
- },
  "suspects": [
   {
-   "perso": "moniteur",
-   "nom": "Le moniteur",
-   "court": "Café près de la cheminée",
-   "intro": "Le moniteur de ski, d'abord :",
-   "dit": "J'ai dormi jusqu'à sept heures et demie. Ensuite, j'ai bu mon café près de la cheminée."
+   "acc": "gardien",
+   "nom": "Le gardien",
+   "court": "Ronde au sous-sol à 23 h 30",
+   "intro": "Le gardien, d'abord :",
+   "dit": "J'ai commencé ma ronde par le sous-sol, à 23 h 30. Quand je suis arrivé dans la grande salle, la vitrine était déjà vide.",
+   "tts": "J'ai commencé ma ronde par le sous-sol, à vingt-trois heures trente. Quand je suis arrivé dans la grande salle, la vitrine était déjà vide."
   },
   {
-   "perso": "photographe",
-   "nom": "La photographe",
-   "court": "Photos dehors à 6 h 30",
-   "intro": "La photographe :",
-   "dit": "Moi, je me suis levée à six heures et demie. Je suis sortie faire le tour du chalet, pour photographier le lever du soleil sur la neige."
+   "acc": "menage",
+   "nom": "La femme de ménage",
+   "court": "Bureaux du 2e étage",
+   "intro": "La femme de ménage :",
+   "dit": "Je nettoyais les bureaux du deuxième étage. Avec l'aspirateur, je n'ai rien entendu de la soirée."
   },
   {
-   "perso": "cousin",
-   "nom": "Le cousin",
-   "court": "Lisait au lit jusqu'à 8 h",
-   "intro": "Et enfin, le cousin du propriétaire :",
-   "dit": "J'étais dans ma chambre. J'ai lu un roman au lit, jusqu'à huit heures."
+   "acc": "guide",
+   "nom": "Le guide",
+   "court": "Parti à 22 h",
+   "intro": "Et enfin, le guide :",
+   "dit": "Je suis parti à 22 h, comme tous les soirs. Franchement, qui aurait l'idée de voler un diamant ?",
+   "tts": "Je suis parti à vingt-deux heures, comme tous les soirs. Franchement, qui aurait l'idée de voler un diamant ?"
   }
  ],
- "carnet": "L'inspecteur relit ses notes. Il a déjà trouvé le menteur.",
- "recap": [
-  {
-   "icone": "neige",
-   "texte": "La neige s'arrête à 6 h"
-  },
-  {
-   "icone": "pas",
-   "texte": "Aucune trace de pas dehors"
-  },
-  {
-   "icone": "coffre",
-   "texte": "Coffre vide découvert à 8 h"
-  }
+ "carnet": "L'inspecteur sourit. L'un d'eux vient de se trahir.",
+ "indices": [
+  "Alarme coupée à 23 h 38",
+  "Le gardien n'a rien dit à personne"
  ],
- "fin": "À toi de jouer : qui a volé la montre ? Donne ta réponse en commentaire, et abonne-toi pour la prochaine enquête !",
- "reponse": "La photographe (dehors à 6 h 30, mais aucune trace dans la neige)",
- "legende": "Qui a volé la montre ? ❄️🔍 Un seul suspect ment… ta réponse en commentaire 👇 #enquete #enigme #enigmes #detective #logique #mystere #fyp"
+ "fin": "Et toi ? Qui a volé le diamant ? Écris ta réponse en commentaire, et abonne-toi pour la prochaine enquête !",
+ "question_fin": "Qui a volé le diamant ?",
+ "reponse": "Le guide : personne ne lui a dit que l'objet volé était un diamant.",
+ "legende": "Un objet a été volé… mais l'un d'eux en sait trop 💎🔍 Qui ment ? Ta réponse en commentaire 👇 #enquete #enigme #detective #mystere #fyp",
+ "musique": false,
+ "volume_bruitages": 0.0,
+ "audio": "voix/2026-11-29_enquete.mp3",
+ "mots": "voix/2026-11-29_enquete_mots.json",
+ "decor": "musee"
 }

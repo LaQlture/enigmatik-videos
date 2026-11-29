@@ -1,98 +1,165 @@
-# Production quotidienne — enigmatik (TikTok @enigmatik.1)
+# Production quotidienne — Enigmatik (TikTok @enigmatik.1)
 
-Mode d'emploi suivi chaque jour par la tâche programmée.
-Objectif : fabriquer la vidéo d'énigmes **du jour** et la programmer sur TikTok via Buffer pour **19 h 00 (heure de Paris)**.
+Mode d'emploi suivi chaque jour par la tâche programmée. **Une vidéo par jour, publiée à 12 h 00 (heure de Paris).**
+On alterne : `jours = (date du jour − 2026-11-29)` en jours → **pair = ENQUÊTE**, **impair = QUIZ**
+(30/11 quiz, 01/12 enquête, 02/12 quiz, 03/12 enquête…).
 
-Si `contenu/<date>_enigmes.json` **et** `videos/<date>_enigmes.mp4` existent déjà, vérifier dans Buffer
-(`list_posts` sur la chaîne **enigmatik.1**) qu'un post est déjà programmé pour aujourd'hui : si oui, ne rien refaire.
+Fichiers du jour : quiz → `contenu/<date>_enigmes.json` / `videos/<date>_enigmes.mp4` ;
+enquête → `contenu/<date>_enquete.json` / `videos/<date>_enquete.mp4`.
 
-## 1. Écrire les 5 énigmes → `contenu/<date>_enigmes.json`
+## 0. Avant tout
+```bash
+bash pipeline/setup.sh
+```
+- Buffer : `get_account` (organisation « My organization »), `list_channels` → chaîne TikTok **enigmatik.1**
+  (**jamais la.qlture**). `list_posts` sur enigmatik.1 avec `status: ["scheduled","sent"]` et `dueAt` = aujourd'hui :
+  s'il y a déjà un post pour aujourd'hui → **s'arrêter** (rien à faire).
+- Si la vidéo du jour existe déjà dans `videos/` (fabriquée à l'avance) → aller directement à l'étape 6.
 
-**Règle n° 1 : jamais de doublon.** Ouvrir `historique.json` (toutes les énigmes déjà publiées) et écrire des énigmes
-**nouvelles** : pas la même énigme, ni la même idée sous un autre habillage, ni la même réponse de devinette.
-Le script de l'étape 2 bloque les doublons, mais il faut viser des idées vraiment neuves dès l'écriture.
+## 1. Crédits ElevenLabs
+`account_get_usage` : reste = `character_limit − character_count`. Il faut **au moins 1 400** pour une enquête,
+**900** pour un quiz. Sinon : ne rien générer, envoyer un message clair (crédits épuisés, date de recharge) et s'arrêter.
 
+## 2A. QUIZ → `contenu/<date>_enigmes.json`
+Exemples validés par l'utilisateur : `contenu/2026-11-28_enigmes.json` et `contenu/2026-11-30_enigmes.json`.
 ```json
 {
  "type": "enigmes", "date": "AAAA-MM-JJ",
- "enigmes": [
-  {"format": "suite", "consigne": "Quel nombre complète la suite ?", "items": ["3","6","12","24","?"],
-   "reponse": "48", "explication": "Chaque nombre est multiplié par 2."},
-  {"format": "intrus", "items": ["Baleine","Requin","Dauphin","Orque"], "ans": 1, "reponse": "Requin",
-   "explication": "C'est le seul poisson : les trois autres sont des mammifères."},
-  {"format": "symboles",
-   "lignes": [["triangle","+","triangle","+","triangle","=","15"], ["triangle","+","cercle","+","cercle","=","11"],
-              ["cercle","+","carre","=","7"], ["carre","+","triangle","×","cercle","=","?"]],
-   "valeurs": {"triangle": 5, "cercle": 3, "carre": 4}, "reponse": "19",
-   "explication": "Triangle 5, cercle 3, carré 4. On multiplie d'abord : 4 + 15 = 19."},
-  {"format": "devinette", "texte": "Plus j'ai de gardiens, moins je suis gardé. Qui suis-je ?", "reponse": "Un secret",
-   "explication": "Plus il y a de gens qui le connaissent, moins il est bien gardé."},
-  {"format": "logique", "texte": "Si 5 machines fabriquent 5 objets en 5 minutes, combien de minutes faut-il à 100 machines pour fabriquer 100 objets ?",
-   "reponse": "5 minutes", "explication": "Chaque machine fait 1 objet en 5 minutes. Donc 100 machines font 100 objets en 5 minutes."}
- ],
- "legende": "Tu en trouves combien sur 5 ? 🧠 Dis ton score en commentaire 👇 #enigme #enigmes #cassetete #logique #devinette #testdelogique #fyp"
+ "voix_elevenlabs": {"voice_id": "eaGBbHXreemvYFjnRcMw", "nom": "Tomas", "model_id": "eleven_v4"},
+ "accroche": {"texte": "Seulement 1 % des gens peuvent répondre à ces questions !"},
+ "milieu": {"texte": "N'hésite pas à t'abonner pour plus de quiz !"},
+ "fin": {"texte": "C'est fini ! Écris ton score sur cinq en commentaire, pour le classement !"},
+ "enigmes": [ … 5 énigmes … ],
+ "legende": "Seulement 1 % trouvent les 5 réponses 🧠 Ton score en commentaire 👇 #enigme #cassetete #logique #quiz #fyp"
 }
 ```
+- **Accroche** (lue au début, affichée en gros) : provocante, du type « Seulement 1 % des gens… », « Impossible de
+  trouver les 5 réponses… », à varier chaque jour, ≤ 60 caractères pour tenir sur 2 lignes.
+- **Milieu** (lu entre l'énigme 3 et 4) : invitation à s'abonner, à varier. **Fin** : score sur 5 en commentaire pour le classement.
+- **Niveau : ADULTE, difficile.** Le niveau « CM2 » a été refusé. Viser des pièges (priorité des opérations, suites
+  non évidentes, intrus qui demande une vraie connaissance, logique avec piège, devinette de lettres…).
+  5 énigmes de difficulté croissante, **au moins 3 formats différents**.
+- Formats :
+  - `suite` : 4 à 8 cases (≤ 4 caractères), la dernière `"?"`. Nombres ou lettres ; `consigne` facultative.
+  - `intrus` : 4 propositions (≤ 13 caractères), `ans` = position (0 à 3, à varier), `reponse` = ce mot.
+  - `symboles` : 3 ou 4 lignes ; `triangle`, `cercle`, `carre`, `etoile`, `losange`, `hexagone` ; `+`, `-`, `×` ;
+    dernière ligne finit par `"?"` ; `valeurs` obligatoire (le programme recalcule tout).
+  - `devinette` / `logique` : `texte` ≤ 210 caractères.
+- `explication` ≤ 110 caractères, `reponse` ≤ 22. **Une seule réponse indiscutable** : refaire chaque calcul en python.
+- `tts_reponse` si la réponse se lit autrement (« moins 8 », « la lettre S »).
+- La voix lit SEULEMENT : accroche, « Énigme N. question », « Réponse : … ! », milieu, fin. Jamais les cases,
+  propositions, symboles ni l'explication.
+- Doublons : `python3 pipeline/doublons.py contenu/<date>_enigmes.json` → si DOUBLONS, remplacer et relancer.
+- Texte à faire lire : `python3 pipeline/enigme_audio.py contenu/<date>_enigmes.json --texte`
 
-Formats possibles :
-- `suite` : 4 à 8 cases (≤ 4 caractères chacune), la dernière vaut `"?"`. Nombres ou lettres. `consigne` facultative
-  (ex. « Quelle lettre complète la suite ? »).
-- `intrus` : exactement 4 propositions (≤ 13 caractères), `ans` = position de l'intrus (0 à 3, à varier), `reponse` = ce mot.
-- `symboles` : 3 ou 4 lignes ; symboles possibles `triangle`, `cercle`, `carre`, `etoile`, `losange`, `hexagone` ;
-  opérateurs `+`, `-`, `×` ; la dernière ligne finit par `"?"`. `valeurs` = la valeur de chaque symbole.
-  Le programme recalcule toutes les lignes et refuse toute erreur.
-- `devinette` et `logique` : `texte` ≤ 210 caractères.
+## 2B. ENQUÊTE → `contenu/<date>_enquete.json`
+Exemple validé : `contenu/2026-11-29_enquete.json` (le musée). Style : personnages en couleur sur fond violet,
+**voix seule (pas de musique, pas de bruitages)**.
 
-Règles :
-- 5 énigmes de difficulté croissante (facile, facile, moyen, difficile, expert) ; **au moins 3 formats différents**,
-  et ne pas reprendre exactement le même enchaînement de formats que la veille ;
-- **une seule bonne réponse indiscutable** : refaire chaque calcul et chaque suite en code (python) avant de valider ;
-  pour une devinette, vérifier que la réponse ne prête pas à débat ;
-- `explication` ≤ 110 caractères, `reponse` ≤ 22 caractères ;
-- la voix lit seulement la question (jamais les cases, propositions ni symboles) puis « Réponse : … ! » ;
-  l'explication est affichée à l'écran mais pas lue. Pour les devinettes et la logique, la voix lit le `texte` ;
-- facultatif : `tts` (question lue autrement qu'affichée), `tts_reponse` (réponse lue autrement : sigles, symboles) ;
-- varier les thèmes, les nombres et le type d'astuce d'un jour à l'autre ; pas de sujet choquant ou politique.
+**Règles de l'énigme (les plus importantes) :**
+- Un vol (ou une disparition) et **3 suspects**, dont **un seul ment**. Le mensonge contredit un **fait clairement dit
+  dans le récit avant les interrogatoires** (heure, météo, coupure, porte fermée, info que personne ne pouvait
+  connaître…). Les deux autres alibis sont cohérents. Pas d'ambiguïté possible : relire en se demandant
+  « un spectateur malin pourrait-il accuser quelqu'un d'autre ? ».
+- **Ne jamais donner la solution** dans la vidéo (réponse en commentaire). L'accroche défie le spectateur
+  (« Si tu trouves le voleur, tu es plus fort que l'inspecteur. », à varier).
+- **Jamais deux fois la même astuce** : lire `historique_enquetes.json` (champ `astuce`) et inventer un mécanisme neuf.
+- **Décor différent des 2 dernières enquêtes** (`decor` de l'historique). Décors disponibles et objet volé :
+  `musee` (diamant), `train` (mallette), `hotel` (argent du coffre), `bateau` (collier), `boulangerie` (caisse).
+- Personnages (`acc`, tous différents, cohérents avec le décor) : `gardien`, `menage`, `guide`, `controleur`,
+  `voyageuse`, `chef`, `serveur`, `touriste`, `capitaine`, `marin`, `boulanger`, `livreur`, `patronne`, `secretaire`,
+  `jardinier`, `cliente`, `receptionniste`, `musicien`. L'inspecteur est toujours là (ne pas le mettre en suspect).
+- Texte lu total (accroche + récit + intros + répliques + carnet + fin) : **1 000 à 1 250 caractères**
+  (≈ 65-75 s de vidéo). Récit : **7 à 9 phrases courtes**, une par plan.
+- **Chiffres** : dès qu'une phrase contient des chiffres (heures…), ajouter `tts` avec les nombres en toutes lettres
+  (« vingt-trois heures trente-huit »). Le `texte` affiché garde « 23 h 38 ».
 
-## 2. Vérifier les doublons et fabriquer la vidéo
-```bash
-bash pipeline/setup.sh                                   # outils + voix (≈ 2 min la 1re fois)
-python3 pipeline/doublons.py contenu/<date>_enigmes.json # DOUBLONS → remplacer les énigmes citées et relancer
-python3 pipeline/make.py contenu/<date>_enigmes.json
+```json
+{
+ "type": "enquete_baton", "date": "AAAA-MM-JJ", "decor": "train",
+ "titre": ["L'ÉNIGME", "DU TRAIN DE NUIT"],
+ "voix_elevenlabs": {"voice_id": "eaGBbHXreemvYFjnRcMw", "nom": "Tomas", "model_id": "eleven_v4"},
+ "musique": false, "volume_bruitages": 0.0,
+ "accroche": "…",
+ "recit": [
+  {"texte": "…", "tts": "…(si chiffres)", "plan": "lieu", "ecran": "2 h 10", "passant": "controleur"},
+  {"texte": "…", "plan": "objet", "etat": "vide", "perso": "voyageuse", "etiquette": "VIDE !"},
+  {"texte": "…", "plan": "objet", "etat": "disparu", "perso": "voyageuse", "entre": false, "etiquette": "DISPARUE !", "ecran": "La mallette"},
+  {"texte": "…", "plan": "document", "titre": "Registre du train", "ligne": "Arrêt à Dijon : 1 h 45"},
+  {"texte": "…", "plan": "perso", "perso": "controleur", "bulle": "…", "ecran": "…"},
+  {"texte": "…", "plan": "reunion", "ecran": "Le lendemain"},
+  {"texte": "Il leur dit : « … »", "plan": "annonce", "bulle": "…"},
+  {"texte": "Puis il les interroge, un par un.", "plan": "interroge"}
+ ],
+ "suspects": [
+  {"acc": "controleur", "nom": "Le contrôleur", "court": "…", "intro": "Le contrôleur, d'abord :", "dit": "…", "tts": "…(si chiffres)"},
+  {"acc": "…", "nom": "…", "court": "…", "intro": "…", "dit": "…"},
+  {"acc": "…", "nom": "…", "court": "…", "intro": "Et enfin, … :", "dit": "…"}
+ ],
+ "carnet": "L'inspecteur sourit. L'un d'eux vient de se trahir.",
+ "indices": ["indice 1 (≤ 40 caractères)", "indice 2"],
+ "fin": "Et toi ? Qui a volé … ? Écris ta réponse en commentaire, et abonne-toi pour la prochaine enquête !",
+ "question_fin": "Qui a volé … ?",
+ "reponse": "… (pour le commentaire épinglé, jamais affiché)",
+ "legende": "… 🔍 Qui ment ? Ta réponse en commentaire 👇 #enquete #enigme #detective #mystere #fyp"
+}
 ```
-- `make.py` refuse un contenu mal formé (erreur de calcul, format, longueur) : corriger et relancer.
-- `TROP COURT` → choisir des énigmes un peu plus longues (devinette/logique plus développée, suite plus longue). Minimum 62 s (monétisation TikTok).
-- Ouvrir la planche de contrôle (`verif.jpg`) avec l'outil Read : texte lisible, rien ne déborde, pas de faute.
+Plans possibles (`plan`) :
+- `lieu` : extérieur du décor ; `ecran` = gros texte jaune (heure, lieu) ; `passant` = petit personnage qui marche.
+- `objet` : lieu du vol ; `etat` = `normal` | `vide` | `disparu` (contour en pointillés) ; `perso` (entre en marchant,
+  `"entre": false` pour qu'il soit déjà là) ; `etiquette` = pastille corail sur l'objet ; `ecran` = titre.
+- `document` : fiche avec `titre` et une `ligne` surlignée en jaune (≤ 30 caractères) — l'indice clé.
+- `perso` : un personnage seul avec `bulle` (≤ 60 caractères) et `ecran`.
+- `titre` : gros texte seul (`ecran`).
+- `reunion` (l'inspecteur arrive devant les 3 suspects, `ecran`), `annonce` (l'inspecteur parle : `bulle`),
+  `interroge` (étiquettes des noms).
+Les interrogatoires, l'écran « Les indices » et l'écran final sont automatiques. Les indices ne doivent pas donner
+la réponse directement. Texte à faire lire : `python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --texte`
 
-## 3. Mettre en ligne
+## 3. La voix (ElevenLabs, une seule prise)
+1. `creative_generate_speech` : `prompt` = le texte à faire lire (exactement), `model_id: eleven_v4`,
+   `voice_id: eaGBbHXreemvYFjnRcMw` (Tomas), `generations_count: 1`. **Ne jamais relancer une génération réussie.**
+   Si l'erreur dit que les générations sont occupées (rien n'est facturé) : `sleep 180` puis une seule nouvelle tentative.
+2. Attendre (`sleep 20` en bash) puis `creative_get_flow_run_status` (flow_id + session_ids) jusqu'à `all_completed`.
+3. Télécharger `content_url` : `curl -sS -o contenu/voix/<date>_<type>.mp3 "<url>"` (type = enigmes ou enquete).
+4. `creative_transcribe_audio` avec `connect_from: [<node_id de la voix>]`, `model_id: eleven_scribe_v1` (gratuit),
+   attendre, `creative_get_flow_run_status`, puis `curl -sS -o contenu/voix/<date>_<type>_mots.json "<words_download_url>"`.
+5. Ajouter au JSON : `"audio": "voix/<date>_<type>.mp3"`, `"mots": "voix/<date>_<type>_mots.json"`.
+
+## 4. Fabriquer et contrôler
 ```bash
-python3 pipeline/doublons.py contenu/<date>_enigmes.json --ajouter   # enregistre les énigmes dans historique.json
-git add contenu videos historique.json
-git commit -m "Énigmes du <date>"
+python3 pipeline/make.py contenu/<date>_enigmes.json            # quiz
+python3 pipeline/enquete_baton.py contenu/<date>_enquete.json   # enquête
+python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --images   # enquête : 1 image par plan dans /tmp/enigmatik/<date>_enquete/
+```
+- Quiz : ouvrir `verif.jpg` (chemin affiché) avec Read. Enquête : ouvrir 4 ou 5 images de plans avec Read.
+  Vérifier : texte lisible, rien ne déborde, bonnes étiquettes, pas de faute.
+- Durée ≥ 62 s (affichée à la fin du rendu). Sinon allonger le texte et refaire la voix (le signaler).
+- `transcription inattendue` / `alignement impossible` : la voix ne correspond pas au texte → vérifier le texte envoyé.
+
+## 5. Historique (anti-doublons)
+- Quiz : `python3 pipeline/doublons.py contenu/<date>_enigmes.json --ajouter`
+- Enquête : ajouter une entrée à `historique_enquetes.json` (date, titre, decor, objet, suspects, coupable, astuce).
+
+## 6. Mettre en ligne
+```bash
+git add contenu videos historique.json historique_enquetes.json
+git commit -m "Vidéo du <date> (<type>)"
 git -c push.negotiate=true push origin main
+git rev-parse HEAD
 ```
-Vérifier que `https://raw.githubusercontent.com/<compte>/<dépôt>/main/videos/<date>_enigmes.mp4` répond 200 (`curl -sIL`).
+Lien public **épinglé au commit** : `https://raw.githubusercontent.com/LaQlture/enigmatik-videos/<commit>/videos/<fichier>.mp4`
+→ vérifier `curl -sIL -o /dev/null -w "%{http_code}"` = 200.
 
-## 4. Programmer sur Buffer
-- `get_account` → organisation « My organization » + heure actuelle (+01:00 l'hiver, +02:00 l'été).
-- `list_channels` → chaîne TikTok **enigmatik.1** (ne jamais publier sur la.qlture).
-- `create_post` : `channelId` d'enigmatik.1, `mode: customScheduled`, `dueAt: <date>T19:00:00+01:00` (ou +02:00),
-  `schedulingType: automatic`, `text` = `legende`, `assets: [{video: {url: <lien raw>}}]`,
-  `metadata: {tiktok: {isAiGenerated: true}}`.
-- Si 19 h est déjà passé : programmer le lendemain 19 h et le signaler.
+## 7. Programmer sur Buffer
+`create_post` : `channelId` d'enigmatik.1, `mode: customScheduled`, `dueAt: <date>T12:00:00+01:00` (+02:00 l'été),
+`schedulingType: automatic`, `text` = `legende` (**5 hashtags maximum**), `assets: [{video: {url: <lien>}}]`,
+`metadata: {tiktok: {isAiGenerated: true}}`. Si 12 h est déjà passé : programmer 15 minutes plus tard et le signaler.
 
-## 5. En cas de problème
-Ne jamais programmer une vidéo défectueuse, une énigme douteuse ou un doublon. Si une étape échoue après une nouvelle
-tentative, s'arrêter et envoyer un message clair à l'utilisateur. Terminer par un court résumé : formats, réponses, durée, heure.
+## 8. En cas de problème
+Ne jamais publier une vidéo défectueuse, une énigme douteuse, une enquête ambiguë ou un doublon. Si une étape échoue
+après une nouvelle tentative, s'arrêter et expliquer clairement.
 
-## Règles validées par l'utilisateur (nov. 2026)
-- **Voix : ElevenLabs uniquement**, voix Tomas (`eaGBbHXreemvYFjnRcMw`, modèle `eleven_v4`), une seule prise par vidéo.
-  Télécharger le mp3 et la transcription mot à mot (`words.json`) dans `contenu/voix/`.
-- **Quiz** (`pipeline/enigme_audio.py`) : la voix lit une phrase d'**accroche** au début (champ `accroche`, ex.
-  « Impossible de trouver toutes les réponses ! »), puis seulement « Énigme N. question » et « Réponse : … ! ».
-  Rien d'autre n'est lu (ni propositions, ni explication, ni milieu, ni fin). Texte à faire lire :
-  `python3 pipeline/enigme_audio.py contenu/<date>_enigmes.json --texte`.
-- **Enquêtes** (`pipeline/enquete_audio.py`) : accroche dès le début, pas de solution (réponse en commentaire),
-  **un décor différent à chaque enquête** — ne pas réutiliser la même pièce avec fenêtre à gauche et objet au centre.
-  Déjà utilisés : salon du manoir (orage), chalet en rondins (neige).
-- **Pas de pluie animée ni de bruit de pluie** (effet grésillant) ; **bruitages discrets** (`volume_bruitages` 0.45).
+## 9. Résumé final (en français, court)
+Type, titre/thème, durée, heure de publication, crédits ElevenLabs restants, et **la réponse à épingler en
+commentaire** (enquête : le coupable et pourquoi ; quiz : les 5 réponses).

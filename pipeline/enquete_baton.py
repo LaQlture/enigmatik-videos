@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import style_baton as B
+import decors as D
 from style_baton import W, H, FPS, GROUND, GOLD, RED, ease, eout, fade, font
 from common import Track, mixdown, load, SR, WHOOSH, POP
 from enquete_audio import aligner, point_calme, charger_mots
@@ -20,7 +21,15 @@ from enquete import CHORDS
 
 CREME = (255, 243, 225); JAUNE = (255, 214, 10); CORAIL = (255, 107, 107); ENCRE = (28, 16, 48)
 PILL = {"gardien": (92, 200, 250), "menage": (97, 219, 168), "guide": (255, 140, 115)}
+
+
+def pill(acc):
+    """Couleur de l'étiquette d'un personnage (sa couleur, éclaircie si trop sombre)."""
+    if acc in PILL: return PILL[acc]
+    c = D.COULEUR_ETIQUETTE.get(acc, (230, 220, 255))
+    return c if sum(c) > 360 else tuple(min(255, v + 110) for v in c)
 XF = 0.25                                                     # fondu enchaîné entre plans (s)
+PLANS = ["lieu", "objet", "document", "perso", "titre", "reunion", "annonce", "interroge"]
 
 
 def wrap(text, f, maxw):
@@ -76,7 +85,10 @@ def bulle(cr, ops, s, cx, cy, maxw, tail, a, size=40):
 class EnqueteBaton:
     def __init__(self, c, base):
         self.c, self.base = c, base; self.apercu = not c.get("audio")
-        self.sus = c["suspects"]
+        self.sus = c["suspects"]; self.decor = c.get("decor", "musee")
+        assert self.decor in D.DECORS, f"décor inconnu : {self.decor} (choix : {D.DECORS})"
+        for r in c["recit"]: assert r["plan"] in PLANS, f"plan inconnu : {r['plan']} (choix : {PLANS})"
+        for s_ in self.sus: assert s_["acc"] in B.TEINTE, f"personnage inconnu : {s_['acc']}"
 
     # ---------- texte lu ----------
     def unites(self):
@@ -140,32 +152,43 @@ class EnqueteBaton:
             B.baton(cr, x, 1.05, phase=lt * 7.5 if lt < 1.9 else None, acc="inspecteur", pose="loupe" if lt > 2.1 else None, t=lt)
             ops.txt(c["titre"][0], 540, 250, 64, CREME, fade(lt, 0.1, 99)); ops.txt(c["titre"][1], 540, 334, 92, JAUNE, fade(lt, 0.3, 99))
             ops.para(c["accroche"].upper(), 600, 620, 820, 50, CREME, ease((lt - 0.5) / 0.4), "Black", 0)
-        elif name == "facade":
-            B.fond(cr, (540, GROUND - 300, 700)); B.musee(cr, 540, GROUND)
-            B.baton(cr, 180 + 90 * math.sin(lt * 0.7), 0.45, phase=lt * 6, acc="gardien", t=lt)
-            ops.txt("23 h 40", 540, 340, 110, JAUNE, fade(lt, 0.2, 99)); sub = kw["i"]
-        elif name in ("vitrine", "disparu"):
-            B.fond(cr, (640, GROUND - 450, 560)); B.socle(cr, 640, 1.0, 0.0, lt)
-            if name == "disparu":                                   # contour du diamant manquant, en pointillés
-                y = GROUND - 440; cr.set_source_rgba(*GOLD, 0.9 * ease(lt / 0.5)); cr.set_line_width(5); cr.set_dash([14, 10])
-                cr.move_to(588, y - 18); cr.line_to(614, y - 44); cr.line_to(666, y - 44); cr.line_to(692, y - 18); cr.line_to(640, y + 50); cr.close_path(); cr.stroke(); cr.set_dash([])
-            gx = (-120 + 400 * eout(lt / 1.8)) if name == "vitrine" else 280
-            B.baton(cr, gx, 1.0, phase=lt * 7.5 if (name == "vitrine" and lt < 1.7) else None, acc="gardien", t=lt)
-            lab = "VIDE !" if name == "vitrine" else "DISPARU !"
-            la = ease((lt - (1.2 if name == "vitrine" else 0.3)) / 0.35)
-            if la > 0: B.etiquette(cr, None, lab, 640, 560, GROUND - 470, CORAIL, la); ops.txt(lab, 640, 560, 34, ENCRE, la, "Black", CORAIL)
-            if name == "disparu": ops.txt("Le diamant", 540, 330, 72, CREME, fade(lt, 0.1, 99))
+        elif name == "lieu":                                       # extérieur du décor + gros texte (heure…)
+            r = c["recit"][kw["i"]]; B.fond(cr, (540, GROUND - 300, 700))
+            ens = D.exterieur(cr, self.decor, lt)
+            if ens: ops.txt(ens[0], ens[1], ens[2], 40, ENCRE if self.decor == "hotel" else CREME, 1.0)
+            if r.get("passant"): B.baton(cr, 140 + 80 * math.sin(lt * 0.7), 0.45, phase=lt * 6, acc=r["passant"], t=lt)
+            if r.get("ecran"): ops.txt(r["ecran"], 540, 300, 104, JAUNE, fade(lt, 0.2, 99))
             sub = kw["i"]
-        elif name == "rapport":
+        elif name == "objet":                                      # lieu du vol : objet présent / vide / disparu
+            r = c["recit"][kw["i"]]; B.fond(cr, (640, GROUND - 450, 560))
+            ox, oy = D.interieur(cr, self.decor, r.get("etat", "normal"), lt)
+            if r.get("perso"):
+                entre = r.get("entre", True)
+                gx = (-120 + 380 * eout(lt / 1.8)) if entre else 260
+                B.baton(cr, gx, 1.0, phase=lt * 7.5 if (entre and lt < 1.7) else None, acc=r["perso"], t=lt)
+            if r.get("etiquette"):
+                la = ease((lt - 0.9) / 0.35)
+                if la > 0:
+                    ty = max(260, oy - 230); B.etiquette(cr, None, "", ox, ty, oy - 60, CORAIL, la)
+                    ops.txt(r["etiquette"], ox, ty, 34, ENCRE, la, "Black", CORAIL)
+            if r.get("ecran"): ops.txt(r["ecran"], 540, 200, 66, CREME, fade(lt, 0.1, 99))
+            sub = kw["i"]
+        elif name == "document":                                   # fiche avec une ligne surlignée
+            r = c["recit"][kw["i"]]
             B.fond(cr, (540, 760, 600)); B.carte(cr, 540, 780, ease(lt / 0.5), surl=ease((lt - 0.9) / 0.6))
-            ops.txt("RAPPORT D'ALARME", 540, 505, 30, CREME, ease(lt / 0.5))
-            ops.txt("Alarme coupée à 23 h 38", 540, 863, 27, ENCRE, ease((lt - 1.2) / 0.4)); sub = kw["i"]
-        elif name == "secret":
-            B.fond(cr, (540, GROUND - 250, 600)); B.baton(cr, 540, 1.1, acc="gardien", t=lt)
-            bulle(cr, ops, "Chut…", 700, 700, 400, (590, GROUND - 380), ease((lt - 0.3) / 0.3), 54)
-            ops.txt("Il n'en parle à personne", 540, 330, 54, CREME, fade(lt, 0.4, 99)); sub = kw["i"]
+            ops.txt(r.get("titre", "RAPPORT").upper(), 540, 505, 30, CREME, ease(lt / 0.5))
+            ops.txt(r["ligne"], 540, 863, 27 if len(r["ligne"]) < 26 else 23, ENCRE, ease((lt - 1.2) / 0.4)); sub = kw["i"]
+        elif name == "perso":                                      # un personnage, une bulle
+            r = c["recit"][kw["i"]]; B.fond(cr, (540, GROUND - 250, 600))
+            B.baton(cr, 540, 1.1, acc=r["perso"], t=lt, talk=(0.5 + 0.5 * math.sin(lt * 17)) if r.get("parle") and lt < dur - 0.4 else 0)
+            if r.get("bulle"): bulle(cr, ops, r["bulle"], 640, 700, 600, (590, GROUND - 380), ease((lt - 0.3) / 0.3), 50)
+            if r.get("ecran"): ops.txt(r["ecran"], 540, 300, 58, CREME, fade(lt, 0.3, 99))
+            sub = kw["i"]
+        elif name == "titre":                                      # gros texte seul (transition, chiffre clé)
+            r = c["recit"][kw["i"]]; B.fond(cr, (540, 760, 640))
+            ops.para(r["ecran"], 540, 760, 900, 92, JAUNE, eout(lt / 0.4)); sub = kw["i"]
         elif name in ("reunion", "annonce", "interroge"):
-            B.fond(cr, (620, GROUND - 200, 640))
+            r = c["recit"][kw["i"]]; B.fond(cr, (620, GROUND - 200, 640))
             xs = [470, 690, 900]
             for k, s in enumerate(self.sus):
                 ap = ease((lt - 0.2 - k * 0.25) / 0.45) if name == "reunion" else 1.0
@@ -173,13 +196,13 @@ class EnqueteBaton:
                 if name == "interroge":
                     la = ease((lt - 0.3 - k * 0.35) / 0.35)
                     if la > 0:
-                        ty = 680 + (k % 2) * 76; B.etiquette(cr, None, "", xs[k], ty, GROUND - 330, PILL[s["acc"]], la)
-                        ops.txt(s["nom"].upper(), xs[k], ty, 28, ENCRE, la, "Black", PILL[s["acc"]])
+                        ty = 680 + (k % 2) * 76; B.etiquette(cr, None, "", xs[k], ty, GROUND - 330, pill(s["acc"]), la)
+                        ops.txt(s["nom"].upper(), xs[k], ty, 28, ENCRE, la, "Black", pill(s["acc"]))
             ix = (-130 + 330 * eout(lt / 1.5)) if name == "reunion" else 200
             B.baton(cr, ix, 1.0, phase=lt * 7.5 if (name == "reunion" and lt < 1.4) else None, acc="inspecteur", t=lt,
                     pose="pointe" if name == "interroge" else None, talk=(0.6 + 0.4 * math.sin(lt * 18)) if name == "annonce" and lt < dur - 0.4 else 0)
-            if name == "reunion": ops.txt("Le lendemain", 540, 330, 72, CREME, fade(lt, 0.2, 99))
-            if name == "annonce": bulle(cr, ops, self.c["recit"][kw["i"]]["bulle"], 470, 640, 640, (230, GROUND - 400), ease((lt - 0.2) / 0.3), 46)
+            if r.get("ecran"): ops.txt(r["ecran"], 540, 330, 72, CREME, fade(lt, 0.2, 99))
+            if name == "annonce": bulle(cr, ops, r["bulle"], 470, 640, 640, (230, GROUND - 400), ease((lt - 0.2) / 0.3), 46)
             if name != "annonce": sub = kw["i"]
         elif name == "sus":
             i = kw["i"]; s = self.sus[i]; B.fond(cr, (640, GROUND - 260, 600))
@@ -190,7 +213,7 @@ class EnqueteBaton:
             p = eout((lt - 0.05) / 0.45)
             B.baton(cr, 700 + (1 - p) * 500, 1.15, acc=s["acc"], face=-1, pose="seau" if s["acc"] == "menage" else None, t=lt, talk=talk)
             ops.txt(f"SUSPECT {i + 1}/3", 540, 210, 34, (190, 170, 235), fade(lt, 0.0, 99))
-            ops.txt(s["nom"].upper(), 540, 282, 44, ENCRE, ease(lt / 0.3), "Black", PILL[s["acc"]])
+            ops.txt(s["nom"].upper(), 540, 282, 44, ENCRE, ease(lt / 0.3), "Black", pill(s["acc"]))
             bulle(cr, ops, s["dit"], 560, 620, 760, (680, GROUND - 450), ease((lt - kw["ts"] + 0.15) / 0.3), 40)
         elif name == "indices":
             B.fond(cr, (540, 700, 640))
@@ -211,7 +234,7 @@ class EnqueteBaton:
             B.fond(cr, (540, GROUND - 250, 600))
             for k, (sx, s) in enumerate(zip([300, 540, 780], self.sus)):
                 B.baton(cr, sx, 0.85, acc=s["acc"], a=0.55, pose="seau" if s["acc"] == "menage" else None, t=lt + k)
-                ops.txt(s["nom"].upper(), sx, GROUND + (130 if k == 1 else 70), 26, ENCRE, ease((lt - 0.3) / 0.4) * 0.9, "Black", PILL[s["acc"]])
+                ops.txt(s["nom"].upper(), sx, GROUND + (130 if k == 1 else 70), 26, ENCRE, ease((lt - 0.3) / 0.4) * 0.9, "Black", pill(s["acc"]))
             q = eout((lt - 0.3) / 0.5)
             g = cairo.RadialGradient(540, 640, 0, 540, 640, 260); g.add_color_stop_rgba(0, *GOLD, 0.3 * q); g.add_color_stop_rgba(1, *GOLD, 0)
             cr.set_source(g); cr.arc(540, 640, 260, 0, 2 * math.pi); cr.fill()
