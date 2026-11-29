@@ -1,6 +1,7 @@
 # Production quotidienne — Enigmatik (TikTok @enigmatik.1)
 
-Mode d'emploi suivi chaque jour par la tâche programmée. **Une vidéo par jour, publiée à 12 h 00 (heure de Paris).**
+Mode d'emploi suivi chaque jour par la tâche programmée. **Une vidéo par jour, publiée à 12 h 00 (heure de Paris)
+sur TikTok (@enigmatik.1) et YouTube Shorts (chaîne Enigmatik).**
 On alterne : `jours = (date du jour − 2026-11-29)` en jours → **pair = ENQUÊTE**, **impair = QUIZ**
 (30/11 quiz, 01/12 enquête, 02/12 quiz, 03/12 enquête…).
 
@@ -155,6 +156,14 @@ Lien public **épinglé au commit** : `https://raw.githubusercontent.com/LaQltur
 `create_post` : `channelId` d'enigmatik.1, `mode: customScheduled`, `dueAt: <date>T12:00:00+01:00` (+02:00 l'été),
 `schedulingType: automatic`, `text` = `legende` (**5 hashtags maximum**), `assets: [{video: {url: <lien>}}]`,
 `metadata: {tiktok: {isAiGenerated: true}}`. Si 12 h est déjà passé : programmer 15 minutes plus tard et le signaler.
+
+**Aussi sur YouTube Shorts** (même vidéo, même heure) : chaîne YouTube **« Enigmatik »** dans `list_channels`
+(service `youtube`, nom Enigmatik — n'utiliser aucune autre chaîne YouTube). Second `create_post` avec ce `channelId`,
+mêmes `mode`, `dueAt`, `schedulingType`, `assets`, `text` = la légende, et
+`metadata: {youtube: {type: "short", title: <titre>, categoryId: "24", madeForKids: false, isAiGenerated: true, privacy: "public"}}`.
+Titre (≤ 90 caractères, sans hashtag de plus que `#shorts`) : accrocheur et propre à la vidéo, par ex.
+« Seul 1 % trouve les 5 réponses 🧠 #shorts » (quiz) ou « Qui a volé le diamant ? Un seul ment… 🔍 #shorts » (enquête).
+Si la publication YouTube échoue, ne pas bloquer TikTok : le signaler dans le résumé.
 
 ## 8. En cas de problème
 Ne jamais publier une vidéo défectueuse, une énigme douteuse, une enquête ambiguë ou un doublon. Si une étape échoue
