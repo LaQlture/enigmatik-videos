@@ -164,6 +164,9 @@ mêmes `mode`, `dueAt`, `schedulingType`, `assets`, `text` = la légende, et
 Titre (≤ 90 caractères, sans hashtag de plus que `#shorts`) : accrocheur et propre à la vidéo, par ex.
 « Seul 1 % trouve les 5 réponses 🧠 #shorts » (quiz) ou « Qui a volé le diamant ? Un seul ment… 🔍 #shorts » (enquête).
 Si la publication YouTube échoue, ne pas bloquer TikTok : le signaler dans le résumé.
+**Limite YouTube** (chaîne neuve) : environ 2 Shorts par 24 h glissantes. Ne jamais programmer plus d'un Short par
+jour automatiquement, et ne pas ajouter de Short à une autre heure que 12 h. Si un post YouTube passe en erreur
+« daily posting limit », ne pas le relancer : le signaler dans le résumé.
 
 ## 8. En cas de problème
 Ne jamais publier une vidéo défectueuse, une énigme douteuse, une enquête ambiguë ou un doublon. Si une étape échoue
