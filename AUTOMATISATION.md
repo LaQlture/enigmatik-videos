@@ -206,7 +206,8 @@ Ex. : « Enquête n°4 🔍 Un diamant a disparu… Qui ment ? Écris son nom en
 croit malin 👀 #enquete #enigme #detective #mystere #fyp ».
 **Hashtags : 5 MAXIMUM au total**, comptés en python avant de programmer (`len(re.findall(r"#\w", legende)) <= 5`) ;
 au-delà, en retirer. Le même numéro va dans le titre YouTube (« Enquête n°4 : qui a volé le diamant ? 🔍 #shorts »).
-Après la programmation réussie sur TikTok : mettre à jour `numeros.json` (+1 sur la bonne série) et le committer. Si 12 h est déjà passé : programmer 15 minutes plus tard et le signaler.
+Après la programmation réussie sur TikTok : mettre à jour `numeros.json` (+1 sur la bonne série) et le committer.
+Si 12 h est déjà passé : programmer 15 minutes plus tard et le signaler.
 
 **Aussi sur YouTube Shorts** (même vidéo, même heure) : chaîne YouTube **« Enigmatik »** dans `list_channels`
 (service `youtube`, nom Enigmatik — n'utiliser aucune autre chaîne YouTube). Second `create_post` avec ce `channelId`,
