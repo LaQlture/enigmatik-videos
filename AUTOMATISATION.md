@@ -186,7 +186,7 @@ python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --images   # enqu�
 
 ## 6. Mettre en ligne
 ```bash
-git add contenu videos historique.json historique_enquetes.json
+git add contenu videos historique.json historique_enquetes.json numeros.json
 git commit -m "Vidéo du <date> (<type>)"
 git -c push.negotiate=true push origin main
 git rev-parse HEAD
@@ -198,7 +198,15 @@ Lien public **épinglé au commit** : `https://raw.githubusercontent.com/LaQltur
 `create_post` : `channelId` d'enigmatik.1, `mode: customScheduled`, `dueAt: <date>T12:00:00+01:00` (+02:00 l'été),
 `schedulingType: automatic`, `text` = `legende` (**5 hashtags maximum**), `assets: [{video: {url: <lien>}}]`,
 `metadata: {tiktok: {isAiGenerated: true}}`. La légende contient toujours une invitation à partager
-(« Envoie-la à quelqu'un qui se croit malin 👀 », à varier) et une question pour les commentaires. Si 12 h est déjà passé : programmer 15 minutes plus tard et le signaler.
+(« Envoie-la à quelqu'un qui se croit malin 👀 », à varier) et une question pour les commentaires.
+
+**Numéro de la série** : la légende COMMENCE par « Enquête n°X » ou « Quiz n°X », avec X = valeur de `numeros.json`
+(`enquete` ou `quiz`) + 1. Écrire « n° » et JAMAIS « #X » (sinon TikTok le compte comme un hashtag).
+Ex. : « Enquête n°4 🔍 Un diamant a disparu… Qui ment ? Écris son nom en commentaire 👇 Envoie-la à quelqu'un qui se
+croit malin 👀 #enquete #enigme #detective #mystere #fyp ».
+**Hashtags : 5 MAXIMUM au total**, comptés en python avant de programmer (`len(re.findall(r"#\w", legende)) <= 5`) ;
+au-delà, en retirer. Le même numéro va dans le titre YouTube (« Enquête n°4 : qui a volé le diamant ? 🔍 #shorts »).
+Après la programmation réussie sur TikTok : mettre à jour `numeros.json` (+1 sur la bonne série) et le committer. Si 12 h est déjà passé : programmer 15 minutes plus tard et le signaler.
 
 **Aussi sur YouTube Shorts** (même vidéo, même heure) : chaîne YouTube **« Enigmatik »** dans `list_channels`
 (service `youtube`, nom Enigmatik — n'utiliser aucune autre chaîne YouTube). Second `create_post` avec ce `channelId`,
