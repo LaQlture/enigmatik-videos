@@ -2,8 +2,19 @@
 
 Mode d'emploi suivi chaque jour par la tâche programmée. **Une vidéo par jour, publiée à 12 h 00 (heure de Paris)
 sur TikTok (@enigmatik.1) et YouTube Shorts (chaîne Enigmatik).**
-On alterne : `jours = (date du jour − 2026-11-29)` en jours → **pair = ENQUÊTE**, **impair = QUIZ**
-(30/11 quiz, 01/12 enquête, 02/12 quiz, 03/12 enquête…).
+**Rythme depuis le 01/12 (décidé après l'analyse des stats du 30/11) : 2 enquêtes pour 1 quiz.**
+`n = (date du jour − 2026-12-01)` en jours → **n % 3 == 2 → QUIZ**, sinon **ENQUÊTE**
+(01/12 enquête, 02/12 enquête, 03/12 quiz, 04/12 enquête, 05/12 enquête, 06/12 quiz…).
+Exception crédits : voir l'étape 1 (une enquête peut être remplacée par un quiz).
+
+**Les 4 règles qui viennent des stats (à respecter dans chaque vidéo) :**
+1. **Tout se joue dans les 3 premières secondes** (les gens partaient après 6 à 8 s) : la vidéo démarre directement
+   sur l'énigme 1 (quiz) ou sur l'objet disparu avec une phrase choc (enquête). Le montage le fait tout seul ;
+   le texte doit suivre : accroche courte et percutante.
+2. **Le commentaire se demande tôt** (presque personne ne voit la fin) : phrase « commentaire » après l'énigme 1
+   (quiz), phrase « appel » juste avant les interrogatoires (enquête).
+3. **Une raison de partager** : champ « partage » (affiché à l'écran au milieu, non lu) + même idée dans la légende.
+4. **Textes courts** (budget de crédits ElevenLabs, voir étape 1) : quiz ≤ 700 caractères lus, enquête ≤ 920.
 
 Fichiers du jour : quiz → `contenu/<date>_enigmes.json` / `videos/<date>_enigmes.mp4` ;
 enquête → `contenu/<date>_enquete.json` / `videos/<date>_enquete.mp4`.
@@ -17,9 +28,15 @@ bash pipeline/setup.sh
   s'il y a déjà un post pour aujourd'hui → **s'arrêter** (rien à faire).
 - Si la vidéo du jour existe déjà dans `videos/` (fabriquée à l'avance) → aller directement à l'étape 6.
 
-## 1. Crédits ElevenLabs
-`account_get_usage` : reste = `character_limit − character_count`. Il faut **au moins 1 400** pour une enquête,
-**900** pour un quiz. Sinon : ne rien générer, envoyer un message clair (crédits épuisés, date de recharge) et s'arrêter.
+## 1. Crédits ElevenLabs (budget du mois)
+`account_get_usage` : `reste = character_limit − character_count` ; date de recharge = `next_character_count_reset_unix`
+(heure de Paris). `jours = nombre de vidéos encore à faire avant la recharge, aujourd'hui compris` (si la recharge
+tombe avant 9 h 30 un jour donné, ce jour-là ne compte pas). `moyenne = reste ÷ jours`.
+- Jour ENQUÊTE : si `moyenne ≥ 850` et `reste ≥ 1 000` → enquête. Sinon → faire un **quiz** à la place (le dire dans le résumé).
+- Jour QUIZ (ou enquête remplacée) : il faut `reste ≥ 750`.
+- Sinon : ne rien générer, envoyer un message clair (crédits épuisés, date de recharge) et s'arrêter.
+Le forfait Starter (≈ 31 350 caractères/mois) tient le rythme 2 enquêtes / 1 quiz **seulement** si les textes
+respectent les plafonds : enquête ≤ 920 caractères, quiz ≤ 700 (mesurés avec `--texte`, voir plus bas).
 
 ## 2A. QUIZ → `contenu/<date>_enigmes.json`
 Exemples validés par l'utilisateur : `contenu/2026-11-28_enigmes.json` et `contenu/2026-11-30_enigmes.json`.
@@ -27,16 +44,25 @@ Exemples validés par l'utilisateur : `contenu/2026-11-28_enigmes.json` et `cont
 {
  "type": "enigmes", "date": "AAAA-MM-JJ",
  "voix_elevenlabs": {"voice_id": "eaGBbHXreemvYFjnRcMw", "nom": "Tomas", "model_id": "eleven_v4"},
- "accroche": {"texte": "Seulement 1 % des gens peuvent répondre à ces questions !"},
+ "accroche": {"texte": "Seulement 1 % trouvent les 5 réponses !"},
+ "commentaire": {"texte": "Note tes réponses en commentaire !"},
  "milieu": {"texte": "N'hésite pas à t'abonner pour plus de quiz !"},
- "fin": {"texte": "C'est fini ! Écris ton score sur cinq en commentaire, pour le classement !"},
+ "partage": {"texte": "Envoie ce quiz à quelqu'un qui se croit malin"},
+ "fin": {"texte": "Alors, combien sur cinq ?"},
  "enigmes": [ … 5 énigmes … ],
- "legende": "Seulement 1 % trouvent les 5 réponses 🧠 Ton score en commentaire 👇 #enigme #cassetete #logique #quiz #fyp"
+ "legende": "Seulement 1 % trouvent les 5 réponses 🧠 Envoie-le à quelqu'un qui se croit malin 👀 Ton score en commentaire 👇 #enigme #cassetete #logique #quiz #fyp"
 }
 ```
-- **Accroche** (lue au début, affichée en gros) : provocante, du type « Seulement 1 % des gens… », « Impossible de
-  trouver les 5 réponses… », à varier chaque jour, ≤ 60 caractères pour tenir sur 2 lignes.
-- **Milieu** (lu entre l'énigme 3 et 4) : invitation à s'abonner, à varier. **Fin** : score sur 5 en commentaire pour le classement.
+- **Ouverture** : il n'y a plus d'écran d'accroche. L'énigme 1 est à l'écran dès la première image, l'accroche est
+  lue par-dessus et affichée dans un bandeau en haut. Donc l'**énigme 1 doit intriguer tout de suite** (un piège visuel,
+  pas une question molle) et l'**accroche** doit être courte : ≤ 50 caractères, provocante (« Seulement 1 % trouvent
+  les 5 réponses ! », « Personne n'a eu 5/5 hier… »), à varier chaque jour.
+- **Commentaire** (lu juste après la réponse 1, affiché dans le bandeau) : appel à noter ses réponses / son score en
+  commentaire, ≤ 40 caractères, à varier (« Note tes réponses en commentaire ! », « Écris ton score au fur et à mesure ! »).
+- **Milieu** (lu entre l'énigme 3 et 4) : invitation à s'abonner, à varier. **Partage** (affiché sur l'écran du
+  milieu, NON lu) : ≤ 50 caractères, défi à envoyer à quelqu'un, à varier. **Fin** : très courte (« Alors, combien sur cinq ? »).
+- **Plafond : ≤ 700 caractères lus** (vérifier : `python3 pipeline/enigme_audio.py contenu/<date>_enigmes.json --texte | python3 -c "import sys; print(len(sys.stdin.read()))"`).
+  Si ça dépasse, raccourcir les énoncés (devinette/logique) ou les phrases d'accroche.
 - **Niveau : ADULTE, difficile.** Le niveau « CM2 » a été refusé. Viser des pièges (priorité des opérations, suites
   non évidentes, intrus qui demande une vraie connaissance, logique avec piège, devinette de lettres…).
   5 énigmes de difficulté croissante, **au moins 3 formats différents**.
@@ -48,8 +74,8 @@ Exemples validés par l'utilisateur : `contenu/2026-11-28_enigmes.json` et `cont
   - `devinette` / `logique` : `texte` ≤ 210 caractères.
 - `explication` ≤ 110 caractères, `reponse` ≤ 22. **Une seule réponse indiscutable** : refaire chaque calcul en python.
 - `tts_reponse` si la réponse se lit autrement (« moins 8 », « la lettre S »).
-- La voix lit SEULEMENT : accroche, « Énigme N. question », « Réponse : … ! », milieu, fin. Jamais les cases,
-  propositions, symboles ni l'explication.
+- La voix lit SEULEMENT : accroche, « Énigme N. question », « Réponse : … ! », commentaire, milieu, fin. Jamais les
+  cases, propositions, symboles, l'explication ni la phrase de partage.
 - Doublons : `python3 pipeline/doublons.py contenu/<date>_enigmes.json` → si DOUBLONS, remplacer et relancer.
 - Texte à faire lire : `python3 pipeline/enigme_audio.py contenu/<date>_enigmes.json --texte`
 
@@ -62,16 +88,24 @@ Exemple validé : `contenu/2026-11-29_enquete.json` (le musée). Style : personn
   dans le récit avant les interrogatoires** (heure, météo, coupure, porte fermée, info que personne ne pouvait
   connaître…). Les deux autres alibis sont cohérents. Pas d'ambiguïté possible : relire en se demandant
   « un spectateur malin pourrait-il accuser quelqu'un d'autre ? ».
-- **Ne jamais donner la solution** dans la vidéo (réponse en commentaire). L'accroche défie le spectateur
-  (« Si tu trouves le voleur, tu es plus fort que l'inspecteur. », à varier).
+- **Ne jamais donner la solution** dans la vidéo (réponse en commentaire).
+- **Accroche = phrase choc** lue sur la toute première image, où l'on voit déjà l'objet disparu : 2 ou 3 phrases
+  très courtes, ≤ 60 caractères au total, 1re phrase ≤ 24 caractères (elle s'affiche en grand et en jaune).
+  Ex. : « Un diamant a disparu. 3 suspects. Un seul ment. », « Le coffre est vide. Qui ment ? ». À varier.
+- **Appel** (lu juste avant le 1er interrogatoire ; à l'écran les 3 suspects + « TON SUSPECT EN COMMENTAIRE ») :
+  ≤ 70 caractères, ex. « Écoute bien leurs réponses, et donne ton suspect en commentaire ! ».
+  **Partage** (affiché sous ce bandeau, NON lu) : ≤ 50 caractères, ex. « Envoie l'enquête à quelqu'un qui se croit malin ».
+- **Fin** courte : « Alors, qui a volé … ? Abonne-toi pour la prochaine enquête ! » (le commentaire a déjà été demandé).
 - **Jamais deux fois la même astuce** : lire `historique_enquetes.json` (champ `astuce`) et inventer un mécanisme neuf.
 - **Décor différent des 2 dernières enquêtes** (`decor` de l'historique). Décors disponibles et objet volé :
   `musee` (diamant), `train` (mallette), `hotel` (argent du coffre), `bateau` (collier), `boulangerie` (caisse).
 - Personnages (`acc`, tous différents, cohérents avec le décor) : `gardien`, `menage`, `guide`, `controleur`,
   `voyageuse`, `chef`, `serveur`, `touriste`, `capitaine`, `marin`, `boulanger`, `livreur`, `patronne`, `secretaire`,
   `jardinier`, `cliente`, `receptionniste`, `musicien`. L'inspecteur est toujours là (ne pas le mettre en suspect).
-- Texte lu total (accroche + récit + intros + répliques + carnet + fin) : **1 000 à 1 250 caractères**
-  (≈ 65-75 s de vidéo). Récit : **7 à 9 phrases courtes**, une par plan.
+- Texte lu total (accroche + récit + appel + intros + répliques + carnet + fin) : **800 à 920 caractères MAXIMUM**
+  (budget de crédits ; ≈ 60-65 s de vidéo avec le compte à rebours des indices). Récit : **6 à 8 phrases courtes**,
+  une par plan ; répliques des suspects ≤ 110 caractères. Mesurer avec
+  `python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --texte | python3 -c "import sys; print(len(sys.stdin.read()))"`.
 - **Chiffres** : dès qu'une phrase contient des chiffres (heures…), ajouter `tts` avec les nombres en toutes lettres
   (« vingt-trois heures trente-huit »). Le `texte` affiché garde « 23 h 38 ».
 
@@ -81,7 +115,9 @@ Exemple validé : `contenu/2026-11-29_enquete.json` (le musée). Style : personn
  "titre": ["L'ÉNIGME", "DU TRAIN DE NUIT"],
  "voix_elevenlabs": {"voice_id": "eaGBbHXreemvYFjnRcMw", "nom": "Tomas", "model_id": "eleven_v4"},
  "musique": false, "volume_bruitages": 0.0,
- "accroche": "…",
+ "accroche": "Une mallette a disparu. 3 suspects. Un seul ment.",
+ "appel": {"texte": "Écoute bien leurs réponses, et donne ton suspect en commentaire !"},
+ "partage": "Envoie l'enquête à quelqu'un qui se croit malin",
  "recit": [
   {"texte": "…", "tts": "…(si chiffres)", "plan": "lieu", "ecran": "2 h 10", "passant": "controleur"},
   {"texte": "…", "plan": "objet", "etat": "vide", "perso": "voyageuse", "etiquette": "VIDE !"},
@@ -99,10 +135,10 @@ Exemple validé : `contenu/2026-11-29_enquete.json` (le musée). Style : personn
  ],
  "carnet": "L'inspecteur sourit. L'un d'eux vient de se trahir.",
  "indices": ["indice 1 (≤ 40 caractères)", "indice 2"],
- "fin": "Et toi ? Qui a volé … ? Écris ta réponse en commentaire, et abonne-toi pour la prochaine enquête !",
+ "fin": "Alors, qui a volé … ? Abonne-toi pour la prochaine enquête !",
  "question_fin": "Qui a volé … ?",
  "reponse": "… (pour le commentaire épinglé, jamais affiché)",
- "legende": "… 🔍 Qui ment ? Ta réponse en commentaire 👇 #enquete #enigme #detective #mystere #fyp"
+ "legende": "… 🔍 Qui ment ? Ta réponse en commentaire 👇 Envoie-la à quelqu'un qui se croit malin 👀 #enquete #enigme #detective #mystere #fyp"
 }
 ```
 Plans possibles (`plan`) :
@@ -114,7 +150,8 @@ Plans possibles (`plan`) :
 - `titre` : gros texte seul (`ecran`).
 - `reunion` (l'inspecteur arrive devant les 3 suspects, `ecran`), `annonce` (l'inspecteur parle : `bulle`),
   `interroge` (étiquettes des noms).
-Les interrogatoires, l'écran « Les indices » et l'écran final sont automatiques. Les indices ne doivent pas donner
+L'ouverture (objet disparu + accroche), l'écran d'appel au commentaire, les interrogatoires, l'écran « Les indices »
+(avec compte à rebours muet, allongé tout seul pour atteindre 62 s) et l'écran final sont automatiques. Les indices ne doivent pas donner
 la réponse directement. Texte à faire lire : `python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --texte`
 
 ## 3. La voix (ElevenLabs, une seule prise)
@@ -133,9 +170,12 @@ python3 pipeline/make.py contenu/<date>_enigmes.json            # quiz
 python3 pipeline/enquete_baton.py contenu/<date>_enquete.json   # enquête
 python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --images   # enquête : 1 image par plan dans /tmp/enigmatik/<date>_enquete/
 ```
-- Quiz : ouvrir `verif.jpg` (chemin affiché) avec Read. Enquête : ouvrir 4 ou 5 images de plans avec Read.
+- Quiz : ouvrir `verif.jpg` (chemin affiché) avec Read (1re vignette = première image de la vidéo). Enquête : ouvrir 4 ou 5 images de plans avec Read.
   Vérifier : texte lisible, rien ne déborde, bonnes étiquettes, pas de faute.
-- Durée ≥ 62 s (affichée à la fin du rendu). Sinon allonger le texte et refaire la voix (le signaler).
+- Quiz : durée ≥ 62 s (sinon make.py s'arrête : allonger un peu les énoncés en restant ≤ 700 caractères).
+  Enquête : le compte à rebours des indices s'allonge tout seul (jusqu'à 10 s) pour atteindre 62 s ; si le rendu
+  affiche « ATTENTION … moins de 62 s », publier quand même et le signaler dans le résumé (ne pas refaire la voix).
+- Contrôle de l'ouverture : la 1re image doit montrer l'énigme 1 (quiz) ou l'objet disparu + l'accroche (enquête).
 - `transcription inattendue` / `alignement impossible` : la voix ne correspond pas au texte → vérifier le texte envoyé.
 
 ## 5. Historique (anti-doublons)
@@ -155,7 +195,8 @@ Lien public **épinglé au commit** : `https://raw.githubusercontent.com/LaQltur
 ## 7. Programmer sur Buffer
 `create_post` : `channelId` d'enigmatik.1, `mode: customScheduled`, `dueAt: <date>T12:00:00+01:00` (+02:00 l'été),
 `schedulingType: automatic`, `text` = `legende` (**5 hashtags maximum**), `assets: [{video: {url: <lien>}}]`,
-`metadata: {tiktok: {isAiGenerated: true}}`. Si 12 h est déjà passé : programmer 15 minutes plus tard et le signaler.
+`metadata: {tiktok: {isAiGenerated: true}}`. La légende contient toujours une invitation à partager
+(« Envoie-la à quelqu'un qui se croit malin 👀 », à varier) et une question pour les commentaires. Si 12 h est déjà passé : programmer 15 minutes plus tard et le signaler.
 
 **Aussi sur YouTube Shorts** (même vidéo, même heure) : chaîne YouTube **« Enigmatik »** dans `list_channels`
 (service `youtube`, nom Enigmatik — n'utiliser aucune autre chaîne YouTube). Second `create_post` avec ce `channelId`,

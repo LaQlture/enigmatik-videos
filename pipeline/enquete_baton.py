@@ -6,6 +6,13 @@ Avec "audio" + "mots" (prise ElevenLabs unique + transcription words.json) : la 
 phrase et chaque morceau calé sur son plan.
 Texte à faire lire : python3 pipeline/enquete_baton.py contenu/<fichier>.json --texte
 Rendu : python3 pipeline/enquete_baton.py contenu/<fichier>.json  → videos/<date>_<nom>.mp4
+
+Depuis le 01/12 (analyse des stats) :
+- Ouverture : la 1re image montre déjà le lieu du vol avec l'objet DISPARU et la phrase choc (« accroche »),
+  par ex. « Un diamant a disparu. 3 suspects. Un seul ment. ». Plus d'écran titre avec l'inspecteur qui arrive.
+- « appel » (lu) : juste avant les interrogatoires, on demande son suspect en commentaire ; à l'écran, les 3 suspects,
+  le bandeau « TON SUSPECT EN COMMENTAIRE » et la ligne « partage » (affichée, non lue).
+- Écran des indices : compte à rebours muet (3 s minimum), allongé si besoin pour que la vidéo dure ≥ 62 s.
 """
 import json, math, os, subprocess, sys
 import cairo
@@ -20,6 +27,7 @@ from enquete_audio import aligner, point_calme, charger_mots
 from enquete import CHORDS
 
 CREME = (255, 243, 225); JAUNE = (255, 214, 10); CORAIL = (255, 107, 107); ENCRE = (28, 16, 48)
+MIN_DUR = 62.0                                  # monétisation TikTok : plus d'une minute
 PILL = {"gardien": (92, 200, 250), "menage": (97, 219, 168), "guide": (255, 140, 115)}
 
 
@@ -34,7 +42,9 @@ PLANS = ["lieu", "objet", "document", "perso", "titre", "reunion", "annonce", "i
 
 def wrap(text, f, maxw):
     lines, cur = [], ""
-    for w in text.split():
+    for p_ in ("!", "?", ":", ";", "»"): text = text.replace(" " + p_, "\u00a0" + p_)   # pas de « ! » seul en début de ligne
+    text = text.replace("« ", "«\u00a0")
+    for w in [w for w in text.split(" ") if w]:
         t = (cur + " " + w).strip()
         if f.getlength(t) <= maxw or not cur: cur = t
         else: lines.append(cur); cur = w
@@ -92,7 +102,8 @@ class EnqueteBaton:
 
     # ---------- texte lu ----------
     def unites(self):
-        c = self.c; u = [("hook", c["accroche"])] + [(f"r{i}", r.get("tts", r["texte"])) for i, r in enumerate(c["recit"])]
+        c = self.c; u = [("hook", c.get("accroche_tts", c["accroche"]))] + [(f"r{i}", r.get("tts", r["texte"])) for i, r in enumerate(c["recit"])]
+        if c.get("appel"): u.append(("appel", c["appel"].get("tts", c["appel"]["texte"])))
         for i, s in enumerate(self.sus): u += [(f"n{i}", s["intro"]), (f"s{i}", s.get("tts", s["dit"]))]
         return u + [("carnet", c["carnet"]), ("fin", c["fin"])]
 
@@ -125,11 +136,16 @@ class EnqueteBaton:
     def plan(self):
         D = self.D; out = [("hook", 0.15 + D["hook"] + 0.7, {})]
         for i, r in enumerate(self.c["recit"]): out.append((r["plan"], 0.15 + D[f"r{i}"] + 0.3, {"i": i}))
+        if "appel" in D: out.append(("appel", 0.15 + D["appel"] + 0.6, {}))
         for i in range(len(self.sus)):
             tq = 0.35; ts = tq + D[f"n{i}"] + 0.15
             out.append(("sus", ts + D[f"s{i}"] + 0.6, {"i": i, "tq": tq, "ts": ts}))
-        out.append(("indices", 0.3 + D["carnet"] + 2.4, {}))
+        t_cd = 0.3 + D["carnet"] + 0.5                       # compte à rebours muet après le carnet
+        out.append(("indices", t_cd + 1.0, {"t_cd": t_cd}))
         out.append(("fin", 0.3 + D["fin"] + 2.8, {}))
+        reste = MIN_DUR + 0.3 - sum(round(d * FPS) / FPS for _, d, _ in out)
+        n = int(min(10, max(3, math.ceil(reste))))          # 3 s minimum, plus si la vidéo est trop courte
+        out[-2] = ("indices", t_cd + n + 1.0, {"t_cd": t_cd, "n": n})
         t = 0.0; self.tl = []
         for name, d, kw in out:
             d = round(d * FPS) / FPS; self.tl.append((name, t, d, kw)); t += d
@@ -140,18 +156,28 @@ class EnqueteBaton:
         if name == "hook": return [("hook", 0.15)]
         if name == "sus": return [(f"n{kw['i']}", kw["tq"]), (f"s{kw['i']}", kw["ts"])]
         if name == "indices": return [("carnet", 0.3)]
+        if name == "appel": return [("appel", 0.15)]
         if name == "fin": return [("fin", 0.3)]
         return [(f"r{kw['i']}", 0.15)]
 
     # ---------- dessin d'un plan ----------
     def scene(self, name, lt, dur, kw, cr, ops):
         c = self.c; sub = None
-        if name == "hook":
-            B.fond(cr, (540, GROUND - 200, 560))
-            x = -130 + 420 * eout(lt / 2.0)
-            B.baton(cr, x, 1.05, phase=lt * 7.5 if lt < 1.9 else None, acc="inspecteur", pose="loupe" if lt > 2.1 else None, t=lt)
-            ops.txt(c["titre"][0], 540, 250, 64, CREME, fade(lt, 0.1, 99)); ops.txt(c["titre"][1], 540, 334, 92, JAUNE, fade(lt, 0.3, 99))
-            ops.para(c["accroche"].upper(), 600, 620, 820, 50, CREME, ease((lt - 0.5) / 0.4), "Black", 0)
+        if name == "hook":                                         # dès la 1re image : l'objet a disparu + phrase choc
+            B.fond(cr, (640, GROUND - 450, 560))
+            ox, oy = D.interieur(cr, self.decor, "disparu", lt)
+            ty = max(560, oy - 230); B.etiquette(cr, None, "", ox, ty, oy - 60, CORAIL, 1.0)
+            ops.txt(c.get("etiquette_hook", "DISPARU !"), ox, ty, 34, ENCRE, 1.0, "Black", CORAIL)
+            phr = [p_.strip() + ("" if p_.strip().endswith(("!", "?", ".")) else ".") for p_ in c["accroche"].upper().split(". ") if p_.strip()]
+            rows = []                                              # une phrase par ligne (repliée si trop longue)
+            for k, p_ in enumerate(phr[:3]):
+                sz = 62 if k == 0 else 54
+                rows += [(ln, sz, JAUNE if k == 0 else CREME) for ln in wrap(p_, font(sz, "Black"), 940)]
+            hh = sum(sz * 1.25 for _, sz, _ in rows) + 70; y = 170
+            cr.set_source_rgba(0.08, 0.05, 0.16, 0.88); D.rrect(cr, 40, y, 1000, hh, 36); cr.fill()
+            y += 35
+            for ln, sz, col in rows: ops.txt(ln, 540, y + sz * 0.62, sz, col, 1.0); y += sz * 1.25
+            ops.txt(" ".join(c["titre"]), 540, 1480, 30, (190, 170, 235), fade(lt, 0.4, 99))
         elif name == "lieu":                                       # extérieur du décor + gros texte (heure…)
             r = c["recit"][kw["i"]]; B.fond(cr, (540, GROUND - 300, 700))
             ens = D.exterieur(cr, self.decor, lt)
@@ -204,6 +230,16 @@ class EnqueteBaton:
             if r.get("ecran"): ops.txt(r["ecran"], 540, 330, 72, CREME, fade(lt, 0.2, 99))
             if name == "annonce": bulle(cr, ops, r["bulle"], 470, 640, 640, (230, GROUND - 400), ease((lt - 0.2) / 0.3), 46)
             if name != "annonce": sub = kw["i"]
+        elif name == "appel":                                      # « ton suspect en commentaire » + ligne de partage
+            B.fond(cr, (620, GROUND - 200, 640)); xs = [300, 540, 780]
+            for k, s in enumerate(self.sus):
+                B.baton(cr, xs[k], 0.9, acc=s["acc"], face=-1 if k else 1, pose="seau" if s["acc"] == "menage" else None, t=lt + k)
+                ty = 700 + (k % 2) * 76; B.etiquette(cr, None, "", xs[k], ty, GROUND - 330, pill(s["acc"]), 1.0)
+                ops.txt(s["nom"].upper(), xs[k], ty, 28, ENCRE, 1.0, "Black", pill(s["acc"]))
+            la = ease((lt - 0.1) / 0.3)
+            ops.txt("TON SUSPECT EN COMMENTAIRE", 540, 300, 44, ENCRE, la, "Black", JAUNE)
+            if c.get("partage"): ops.para(c["partage"], 540, 420, 880, 40, CREME, ease((lt - 0.6) / 0.3), "Black", 4)
+            sub = "appel"
         elif name == "sus":
             i = kw["i"]; s = self.sus[i]; B.fond(cr, (640, GROUND - 260, 600))
             B.baton(cr, 210, 0.95, acc="inspecteur", pose="loupe", t=lt)
@@ -229,6 +265,17 @@ class EnqueteBaton:
                 cr.set_source_rgba(*GOLD, a); cr.arc(x0 + 85, y, 44, 0, 2 * math.pi); cr.fill()
                 ops.txt(str(k + 1), x0 + 85, y, 50, ENCRE, a)
                 ops.para(s, x0 + 160 + 360, y, 680, 42, CREME, a, "Bold")
+            if "n" in kw and lt >= kw["t_cd"] - 0.2:               # compte à rebours muet
+                n, tc = kw["n"], lt - kw["t_cd"]; a = ease((tc + 0.2) / 0.3); R = 86; cx, cy = 540, 1060
+                cr.set_source_rgba(0.08, 0.05, 0.16, 0.9 * a); cr.arc(cx, cy, R + 10, 0, 2 * math.pi); cr.fill()
+                frac = max(0.0, 1 - max(tc, 0) / n)
+                cr.set_line_width(14); cr.set_source_rgba(1, 1, 1, 0.18 * a); cr.arc(cx, cy, R - 6, 0, 2 * math.pi); cr.stroke()
+                if frac > 0:
+                    cr.set_source_rgba(*(GOLD if frac > 0.34 else (1.0, 0.42, 0.42)), a)
+                    cr.arc(cx, cy, R - 6, -math.pi / 2, -math.pi / 2 + 2 * math.pi * frac); cr.stroke()
+                k = max(0, math.ceil(n - max(tc, 0) - 1e-6))
+                ops.txt(str(k) if k > 0 else "?", cx, cy + 4, 84, CREME, a)
+                ops.txt("À TOI DE TROUVER !", cx, cy + 150, 34, CREME, a)
             sub = "carnet"
         elif name == "fin":
             B.fond(cr, (540, GROUND - 250, 600))
@@ -243,7 +290,7 @@ class EnqueteBaton:
             ops.txt("TA RÉPONSE EN COMMENTAIRE", 540, 1480, 34, ENCRE, ease((lt - 1.0) / 0.4), "Black", JAUNE)
         # sous-titre
         if sub is not None:
-            s = self.c["recit"][sub]["texte"] if isinstance(sub, int) else self.c[sub]
+            s = self.c["recit"][sub]["texte"] if isinstance(sub, int) else (self.c[sub]["texte"] if sub == "appel" else self.c[sub])
             ops.para(s, 540, 1430, 900, 46, CREME, ease((lt - 0.1) / 0.25), "Black", 5)
 
     def frame(self, t):
@@ -289,6 +336,7 @@ def main(src):
     for f in range(int(o.total * FPS)): p.stdin.write(o.frame(f / FPS).tobytes())
     p.stdin.close(); p.wait(); os.replace(out + ".tmp.mp4", out)
     print(json.dumps({"video": out, "duree": round(o.total, 1), "apercu": o.apercu}))
+    if o.total < MIN_DUR: print(f"ATTENTION : vidéo de {o.total:.1f} s, moins de {MIN_DUR:.0f} s")
 
 
 if __name__ == "__main__":

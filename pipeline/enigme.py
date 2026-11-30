@@ -363,7 +363,11 @@ class Enigmes:
             d.text((CX, 880), "Tu aimes les énigmes ?", font=font(62, "Black"), fill=WHITE, anchor="mm")
             btn, bp = cta_button("+ ABONNE-TOI", 700, 130, 60)
             paste(im, btn, CX - 350 - bp, 970 - bp, alpha=min(1, lp * 2), scale=(0.8 + 0.2 * ease_back(lp)) * (1 + 0.05 * math.sin((t - 0.9) * 2 * math.pi / 0.9)))
-            d.text((CX, 1170), "Une nouvelle énigme chaque jour", font=font(46, "SemiBold"), fill=SOFT2, anchor="mm")
+            partage = (self.c.get("partage") or {}).get("texte")
+            if partage:                                    # ligne de partage (affichée, non lue)
+                for k, ln in enumerate(wrap2(partage, font(48, "Black"), CW)):
+                    d.text((CX, 1175 + k * 62), ln, font=font(48, "Black"), fill=self.A1, anchor="mm")
+            else: d.text((CX, 1170), "Une nouvelle énigme chaque jour", font=font(46, "SemiBold"), fill=SOFT2, anchor="mm")
         if t > 3.8:
             lp = (t - 3.8) / 0.35
             pill, pp = rr_image(820, 96, 48, NIV[4])
