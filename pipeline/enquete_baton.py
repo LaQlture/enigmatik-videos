@@ -10,12 +10,11 @@ Rendu : python3 pipeline/enquete_baton.py contenu/<fichier>.json  → videos/<da
 Depuis le 01/12 (analyse des stats) :
 - Ouverture : la 1re image montre déjà le lieu du vol avec l'objet DISPARU et la phrase choc (« accroche »),
   par ex. « Un diamant a disparu. 3 suspects. Un seul ment. ». Plus d'écran titre avec l'inspecteur qui arrive.
-- « appel » (lu) : juste avant les interrogatoires ; à l'écran les 3 suspects marqués A, B, C et la phrase en sous-titre
+- « appel » (lu) : juste avant les interrogatoires ; à l'écran les 3 suspects avec leur nom et la phrase en sous-titre
   (un seul message, pas de bandeau en plus).
-- Les suspects sont appelés A, B et C partout (interrogatoires, écran final) : on vote « A, B ou C » en commentaire.
-- « reponse_precedente » (lu) : avant l'écran final, la solution de l'enquête précédente (coupable + pourquoi).
-- Écran final : la question, les suspects A/B/C, « VOTE A, B OU C EN COMMENTAIRE » et « Réponse dans la prochaine
-  enquête ». Il est allongé (sans voix) si besoin pour que la vidéo dure ≥ 62 s.
+- Écran final : la question, les 3 suspects et « TA RÉPONSE EN COMMENTAIRE ». Il est allongé (sans voix) si besoin
+  pour que la vidéo dure ≥ 62 s.
+- L'inspecteur n'a plus de loupe pendant les interrogatoires.
 """
 import json, math, os, subprocess, sys
 import cairo
@@ -31,7 +30,6 @@ from enquete import CHORDS
 
 CREME = (255, 243, 225); JAUNE = (255, 214, 10); CORAIL = (255, 107, 107); ENCRE = (28, 16, 48)
 MIN_DUR = 62.0                                  # monétisation TikTok : plus d'une minute
-LETTRES = "ABC"
 PILL = {"gardien": (92, 200, 250), "menage": (97, 219, 168), "guide": (255, 140, 115)}
 
 
@@ -110,7 +108,6 @@ class EnqueteBaton:
         if c.get("appel"): u.append(("appel", c["appel"].get("tts", c["appel"]["texte"])))
         for i, s in enumerate(self.sus): u += [(f"n{i}", s["intro"]), (f"s{i}", s.get("tts", s["dit"]))]
         u.append(("carnet", c["carnet"]))
-        if c.get("reponse_precedente"): u.append(("prec", c["reponse_precedente"].get("tts", c["reponse_precedente"]["texte"])))
         return u + [("fin", c["fin"])]
 
     def texte_a_lire(self):
@@ -147,7 +144,6 @@ class EnqueteBaton:
             tq = 0.35; ts = tq + D[f"n{i}"] + 0.15
             out.append(("sus", ts + D[f"s{i}"] + 0.6, {"i": i, "tq": tq, "ts": ts}))
         out.append(("indices", 0.3 + D["carnet"] + 2.4, {}))
-        if "prec" in D: out.append(("prec", 0.3 + D["prec"] + 1.0, {}))
         fin = 0.3 + D["fin"] + 2.8
         reste = MIN_DUR + 0.3 - sum(round(d * FPS) / FPS for _, d, _ in out) - fin
         out.append(("fin", fin + min(6.0, max(0.0, reste)), {}))   # écran du vote allongé (muet) si la vidéo est courte
@@ -162,7 +158,6 @@ class EnqueteBaton:
         if name == "sus": return [(f"n{kw['i']}", kw["tq"]), (f"s{kw['i']}", kw["ts"])]
         if name == "indices": return [("carnet", 0.3)]
         if name == "appel": return [("appel", 0.15)]
-        if name == "prec": return [("prec", 0.3)]
         if name == "fin": return [("fin", 0.3)]
         return [(f"r{kw['i']}", 0.15)]
 
@@ -242,17 +237,16 @@ class EnqueteBaton:
                 B.baton(cr, xs[k], 0.9, acc=s["acc"], face=-1 if k else 1, pose="seau" if s["acc"] == "menage" else None, t=lt + k)
                 ty = 700 + (k % 2) * 76; B.etiquette(cr, None, "", xs[k], ty, GROUND - 330, pill(s["acc"]), 1.0)
                 ops.txt(s["nom"].upper(), xs[k], ty, 28, ENCRE, 1.0, "Black", pill(s["acc"]))
-                ops.txt(LETTRES[k], xs[k], 480, 110, JAUNE, ease((lt - 0.2 - 0.2 * k) / 0.3))
             sub = "appel"
         elif name == "sus":
             i = kw["i"]; s = self.sus[i]; B.fond(cr, (640, GROUND - 260, 600))
-            B.baton(cr, 210, 0.95, acc="inspecteur", pose="loupe", t=lt)
+            B.baton(cr, 210, 0.95, acc="inspecteur", t=lt)
             env = getattr(self, f"env_s{i}", None); fi = int((lt - kw["ts"]) * FPS)
             talk = (env[fi] * 1.4 if env is not None and 0 <= fi < len(env) else
                     ((0.5 + 0.5 * math.sin(lt * 17)) if self.apercu and kw["ts"] <= lt < dur - 0.6 else 0))
             p = eout((lt - 0.05) / 0.45)
             B.baton(cr, 700 + (1 - p) * 500, 1.15, acc=s["acc"], face=-1, pose="seau" if s["acc"] == "menage" else None, t=lt, talk=talk)
-            ops.txt(f"SUSPECT {LETTRES[i]}", 540, 200, 48, JAUNE, fade(lt, 0.0, 99))
+            ops.txt(f"SUSPECT {i + 1}/3", 540, 210, 34, (190, 170, 235), fade(lt, 0.0, 99))
             ops.txt(s["nom"].upper(), 540, 282, 44, ENCRE, ease(lt / 0.3), "Black", pill(s["acc"]))
             bulle(cr, ops, s["dit"], 560, 620, 760, (680, GROUND - 450), ease((lt - kw["ts"] + 0.15) / 0.3), 40)
         elif name == "indices":
@@ -270,34 +264,20 @@ class EnqueteBaton:
                 ops.txt(str(k + 1), x0 + 85, y, 50, ENCRE, a)
                 ops.para(s, x0 + 160 + 360, y, 680, 42, CREME, a, "Bold")
             sub = "carnet"
-        elif name == "prec":                                       # solution de l'enquête précédente
-            r = c["reponse_precedente"]; B.fond(cr, (540, GROUND - 260, 600))
-            ops.txt("LA SOLUTION DE LA DERNIÈRE ENQUÊTE", 540, 210, 36, ENCRE, ease(lt / 0.3), "Black", JAUNE)
-            if r.get("titre"): ops.txt(r["titre"].upper(), 540, 300, 50, CREME, ease((lt - 0.1) / 0.3))
-            if r.get("acc") in B.TEINTE:
-                p = eout((lt - 0.1) / 0.45)
-                B.baton(cr, 540 + (1 - p) * 500, 1.15, acc=r["acc"], face=-1, pose="seau" if r["acc"] == "menage" else None, t=lt)
-            la = ease((lt - 0.6) / 0.3)
-            if la > 0:
-                ty = 560; B.etiquette(cr, None, "", 540, ty, GROUND - 470, CORAIL, la)
-                ops.txt(("C'ÉTAIT " + r["nom"] + " !").upper() if r.get("nom") else "COUPABLE !", 540, ty, 34, ENCRE, la, "Black", CORAIL)
-            sub = "reponse_precedente"
         elif name == "fin":
             B.fond(cr, (540, GROUND - 250, 600))
             for k, (sx, s) in enumerate(zip([300, 540, 780], self.sus)):
                 B.baton(cr, sx, 0.85, acc=s["acc"], a=0.55, pose="seau" if s["acc"] == "menage" else None, t=lt + k)
-                ops.txt(LETTRES[k], sx, GROUND - 420, 90, JAUNE, ease((lt - 0.3 - 0.15 * k) / 0.35))
                 ops.txt(s["nom"].upper(), sx, GROUND + (130 if k == 1 else 70), 26, ENCRE, ease((lt - 0.3) / 0.4) * 0.9, "Black", pill(s["acc"]))
             q = eout((lt - 0.3) / 0.5)
             g = cairo.RadialGradient(540, 640, 0, 540, 640, 260); g.add_color_stop_rgba(0, *GOLD, 0.3 * q); g.add_color_stop_rgba(1, *GOLD, 0)
             cr.set_source(g); cr.arc(540, 640, 260, 0, 2 * math.pi); cr.fill()
             ops.txt("?", 540, 650, 220, JAUNE, q)
             ops.para(self.c["question_fin"], 540, 330, 900, 70, CREME, ease(lt / 0.4))
-            ops.txt("VOTE A, B OU C EN COMMENTAIRE", 540, 1480, 34, ENCRE, ease((lt - 1.0) / 0.4), "Black", JAUNE)
-            ops.txt("Réponse dans la prochaine enquête", 540, 1570, 34, CREME, ease((lt - 1.6) / 0.4))
+            ops.txt("TA RÉPONSE EN COMMENTAIRE", 540, 1480, 34, ENCRE, ease((lt - 1.0) / 0.4), "Black", JAUNE)
         # sous-titre
         if sub is not None:
-            s = self.c["recit"][sub]["texte"] if isinstance(sub, int) else (self.c[sub]["texte"] if sub in ("appel", "reponse_precedente") else self.c[sub])
+            s = self.c["recit"][sub]["texte"] if isinstance(sub, int) else (self.c[sub]["texte"] if sub == "appel" else self.c[sub])
             ops.para(s, 540, 1430, 900, 46, CREME, ease((lt - 0.1) / 0.25), "Black", 5)
 
     def frame(self, t):
