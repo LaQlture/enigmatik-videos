@@ -12,8 +12,9 @@ Exception crédits : voir l'étape 1 (une enquête peut être remplacée par un 
    sur l'énigme 1 (quiz) ou sur l'objet disparu avec une phrase choc (enquête). Le montage le fait tout seul ;
    le texte doit suivre : accroche courte et percutante.
 2. **Le commentaire se demande tôt** (presque personne ne voit la fin) : phrase « commentaire » après l'énigme 1
-   (quiz), phrase « appel » juste avant les interrogatoires (enquête).
-3. **Une raison de partager** : champ « partage » (affiché à l'écran au milieu, non lu) + même idée dans la légende.
+   (quiz), phrase « appel » juste avant les interrogatoires (enquête : un seul message, en sous-titre).
+3. **Une raison de partager** : dans la légende (quiz et enquête) ; pour le quiz, aussi le champ « partage »
+   affiché sur l'écran du milieu (non lu). Pas de ligne de partage à l'écran dans les enquêtes.
 4. **Textes courts** (budget de crédits ElevenLabs, voir étape 1) : quiz ≤ 700 caractères lus, enquête ≤ 920.
 
 Fichiers du jour : quiz → `contenu/<date>_enigmes.json` / `videos/<date>_enigmes.mp4` ;
@@ -88,22 +89,29 @@ Exemple validé : `contenu/2026-11-29_enquete.json` (le musée). Style : personn
   dans le récit avant les interrogatoires** (heure, météo, coupure, porte fermée, info que personne ne pouvait
   connaître…). Les deux autres alibis sont cohérents. Pas d'ambiguïté possible : relire en se demandant
   « un spectateur malin pourrait-il accuser quelqu'un d'autre ? ».
-- **Ne jamais donner la solution** dans la vidéo (réponse en commentaire).
+- **Ne jamais donner la solution de l'enquête du jour** dans la vidéo, ni en commentaire épinglé : elle est révélée
+  vers la fin de la **prochaine enquête** (champ `reponse_precedente`, voir plus bas). Les suspects sont
+  appelés **A, B et C** (dans l'ordre de `suspects`) : les spectateurs votent « A, B ou C » en commentaire.
 - **Accroche = phrase choc** lue sur la toute première image, où l'on voit déjà l'objet disparu : 2 ou 3 phrases
   très courtes, ≤ 60 caractères au total, 1re phrase ≤ 24 caractères (elle s'affiche en grand et en jaune).
   Ex. : « Un diamant a disparu. 3 suspects. Un seul ment. », « Le coffre est vide. Qui ment ? ». À varier.
-- **Appel** (lu juste avant le 1er interrogatoire ; à l'écran les 3 suspects + « TON SUSPECT EN COMMENTAIRE ») :
-  ≤ 70 caractères, ex. « Écoute bien leurs réponses, et donne ton suspect en commentaire ! ».
-  **Partage** (affiché sous ce bandeau, NON lu) : ≤ 50 caractères, ex. « Envoie l'enquête à quelqu'un qui se croit malin ».
-- **Fin** courte : « Alors, qui a volé … ? Abonne-toi pour la prochaine enquête ! » (le commentaire a déjà été demandé).
+- **Appel** (lu juste avant le 1er interrogatoire ; à l'écran les 3 suspects marqués A, B, C et cette phrase en
+  sous-titre, rien d'autre) : ≤ 70 caractères, ex. « Écoute bien leurs réponses, et note ton suspect : A, B ou C ! ».
+- **Réponse précédente** (`reponse_precedente`, lue après l'écran des indices) : la solution de la DERNIÈRE enquête
+  de `historique_enquetes.json` : `titre` = son titre, `acc` = le personnage coupable (`coupable_acc`), `nom` = « le guide »…,
+  `texte` ≤ 110 caractères, ex. « La dernière fois, c'était le guide : personne ne lui avait dit que l'objet volé était
+  un diamant. » (+ `tts` si chiffres). Seulement pour les enquêtes de l'historique qui ont `coupable_acc`.
+- **Fin** courte : « Alors, A, B ou C ? Réponse dans la prochaine enquête, abonne-toi pour ne pas la rater ! ».
+  L'écran final affiche la question, les suspects A/B/C, « VOTE A, B OU C EN COMMENTAIRE » et « Réponse dans la
+  prochaine enquête ».
 - **Jamais deux fois la même astuce** : lire `historique_enquetes.json` (champ `astuce`) et inventer un mécanisme neuf.
 - **Décor différent des 2 dernières enquêtes** (`decor` de l'historique). Décors disponibles et objet volé :
   `musee` (diamant), `train` (mallette), `hotel` (argent du coffre), `bateau` (collier), `boulangerie` (caisse).
 - Personnages (`acc`, tous différents, cohérents avec le décor) : `gardien`, `menage`, `guide`, `controleur`,
   `voyageuse`, `chef`, `serveur`, `touriste`, `capitaine`, `marin`, `boulanger`, `livreur`, `patronne`, `secretaire`,
   `jardinier`, `cliente`, `receptionniste`, `musicien`. L'inspecteur est toujours là (ne pas le mettre en suspect).
-- Texte lu total (accroche + récit + appel + intros + répliques + carnet + fin) : **800 à 920 caractères MAXIMUM**
-  (budget de crédits ; ≈ 60-65 s de vidéo avec le compte à rebours des indices). Récit : **6 à 8 phrases courtes**,
+- Texte lu total (accroche + récit + appel + intros + répliques + carnet + réponse précédente + fin) :
+  **800 à 920 caractères MAXIMUM** (budget de crédits ; ≈ 60-65 s de vidéo). Récit : **6 à 8 phrases courtes**,
   une par plan ; répliques des suspects ≤ 110 caractères. Mesurer avec
   `python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --texte | python3 -c "import sys; print(len(sys.stdin.read()))"`.
 - **Chiffres** : dès qu'une phrase contient des chiffres (heures…), ajouter `tts` avec les nombres en toutes lettres
@@ -116,8 +124,7 @@ Exemple validé : `contenu/2026-11-29_enquete.json` (le musée). Style : personn
  "voix_elevenlabs": {"voice_id": "eaGBbHXreemvYFjnRcMw", "nom": "Tomas", "model_id": "eleven_v4"},
  "musique": false, "volume_bruitages": 0.0,
  "accroche": "Une mallette a disparu. 3 suspects. Un seul ment.",
- "appel": {"texte": "Écoute bien leurs réponses, et donne ton suspect en commentaire !"},
- "partage": "Envoie l'enquête à quelqu'un qui se croit malin",
+ "appel": {"texte": "Écoute bien leurs réponses, et note ton suspect : A, B ou C !"},
  "recit": [
   {"texte": "…", "tts": "…(si chiffres)", "plan": "lieu", "ecran": "2 h 10", "passant": "controleur"},
   {"texte": "…", "plan": "objet", "etat": "vide", "perso": "voyageuse", "etiquette": "VIDE !"},
@@ -135,10 +142,12 @@ Exemple validé : `contenu/2026-11-29_enquete.json` (le musée). Style : personn
  ],
  "carnet": "L'inspecteur sourit. L'un d'eux vient de se trahir.",
  "indices": ["indice 1 (≤ 40 caractères)", "indice 2"],
- "fin": "Alors, qui a volé … ? Abonne-toi pour la prochaine enquête !",
+ "reponse_precedente": {"titre": "L'énigme du musée", "acc": "guide", "nom": "le guide",
+   "texte": "La dernière fois, c'était le guide : personne ne lui avait dit que l'objet volé était un diamant."},
+ "fin": "Alors, A, B ou C ? Réponse dans la prochaine enquête, abonne-toi pour ne pas la rater !",
  "question_fin": "Qui a volé … ?",
- "reponse": "… (pour le commentaire épinglé, jamais affiché)",
- "legende": "… 🔍 Qui ment ? Ta réponse en commentaire 👇 Envoie-la à quelqu'un qui se croit malin 👀 #enquete #enigme #detective #mystere #fyp"
+ "reponse": "… (gardée pour la prochaine enquête, jamais affichée ni épinglée)",
+ "legende": "… 🔍 Qui ment ? Vote A, B ou C en commentaire 👇 Envoie-la à quelqu'un qui se croit malin 👀 #enquete #enigme #detective #mystere #fyp"
 }
 ```
 Plans possibles (`plan`) :
@@ -150,8 +159,9 @@ Plans possibles (`plan`) :
 - `titre` : gros texte seul (`ecran`).
 - `reunion` (l'inspecteur arrive devant les 3 suspects, `ecran`), `annonce` (l'inspecteur parle : `bulle`),
   `interroge` (étiquettes des noms).
-L'ouverture (objet disparu + accroche), l'écran d'appel au commentaire, les interrogatoires, l'écran « Les indices »
-(avec compte à rebours muet, allongé tout seul pour atteindre 62 s) et l'écran final sont automatiques. Les indices ne doivent pas donner
+L'ouverture (objet disparu + accroche), l'écran d'appel (suspects A/B/C), les interrogatoires, l'écran « Les indices »,
+l'écran de la solution précédente et l'écran final du vote (allongé tout seul, sans voix, pour atteindre 62 s)
+sont automatiques. Les indices ne doivent pas donner
 la réponse directement. Texte à faire lire : `python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --texte`
 
 ## 3. La voix (ElevenLabs, une seule prise)
@@ -173,14 +183,16 @@ python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --images   # enqu�
 - Quiz : ouvrir `verif.jpg` (chemin affiché) avec Read (1re vignette = première image de la vidéo). Enquête : ouvrir 4 ou 5 images de plans avec Read.
   Vérifier : texte lisible, rien ne déborde, bonnes étiquettes, pas de faute.
 - Quiz : durée ≥ 62 s (sinon make.py s'arrête : allonger un peu les énoncés en restant ≤ 700 caractères).
-  Enquête : le compte à rebours des indices s'allonge tout seul (jusqu'à 10 s) pour atteindre 62 s ; si le rendu
+  Enquête : l'écran final du vote s'allonge tout seul (jusqu'à 6 s) pour atteindre 62 s ; si le rendu
   affiche « ATTENTION … moins de 62 s », publier quand même et le signaler dans le résumé (ne pas refaire la voix).
 - Contrôle de l'ouverture : la 1re image doit montrer l'énigme 1 (quiz) ou l'objet disparu + l'accroche (enquête).
 - `transcription inattendue` / `alignement impossible` : la voix ne correspond pas au texte → vérifier le texte envoyé.
 
 ## 5. Historique (anti-doublons)
 - Quiz : `python3 pipeline/doublons.py contenu/<date>_enigmes.json --ajouter`
-- Enquête : ajouter une entrée à `historique_enquetes.json` (date, titre, decor, objet, suspects, coupable, astuce).
+- Enquête : ajouter une entrée à `historique_enquetes.json` (date, titre, decor, objet, suspects, coupable,
+  `coupable_acc` (personnage du coupable), `explication` (phrase courte « c'était X : parce que… », pour la
+  prochaine enquête), astuce).
 
 ## 6. Mettre en ligne
 ```bash
@@ -214,5 +226,5 @@ Ne jamais publier une vidéo défectueuse, une énigme douteuse, une enquête am
 après une nouvelle tentative, s'arrêter et expliquer clairement.
 
 ## 9. Résumé final (en français, court)
-Type, titre/thème, durée, heure de publication, crédits ElevenLabs restants, et **la réponse à épingler en
-commentaire** (enquête : le coupable et pourquoi ; quiz : les 5 réponses).
+Type, titre/thème, durée, heure de publication, crédits ElevenLabs restants. Quiz : **les 5 réponses** (à épingler
+en commentaire). Enquête : le coupable et pourquoi, **à NE PAS épingler** (il sera révélé dans la prochaine enquête).
