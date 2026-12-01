@@ -1,0 +1,103 @@
+{
+ "type": "enquete_baton",
+ "date": "2026-12-01",
+ "decor": "train",
+ "titre": [
+  "L'ÉNIGME",
+  "DU TRAIN DE NUIT"
+ ],
+ "voix_elevenlabs": {
+  "voice_id": "eaGBbHXreemvYFjnRcMw",
+  "nom": "Tomas",
+  "model_id": "eleven_v4"
+ },
+ "musique": false,
+ "volume_bruitages": 0.0,
+ "accroche": "Une mallette a disparu. Trois suspects. Un menteur.",
+ "etiquette_hook": "DISPARUE !",
+ "appel": {
+  "texte": "Écris le nom du menteur en commentaire !"
+ },
+ "recit": [
+  {
+   "texte": "Il est 2 h 10. Le train de nuit file vers Marseille.",
+   "tts": "Il est deux heures dix. Le train de nuit file vers Marseille.",
+   "plan": "lieu",
+   "ecran": "2 h 10",
+   "passant": "controleur"
+  },
+  {
+   "texte": "Une voyageuse se réveille : son porte-bagages est vide.",
+   "plan": "objet",
+   "etat": "vide",
+   "perso": "voyageuse",
+   "etiquette": "VIDE !"
+  },
+  {
+   "texte": "Sa mallette de bijoux a disparu.",
+   "plan": "objet",
+   "etat": "disparu",
+   "perso": "voyageuse",
+   "entre": false,
+   "etiquette": "DISPARUE !",
+   "ecran": "La mallette"
+  },
+  {
+   "texte": "Ce train est direct : aucun arrêt avant Marseille.",
+   "plan": "document",
+   "titre": "Fiche du trajet",
+   "ligne": "Paris-Marseille : sans arrêt"
+  },
+  {
+   "texte": "À l'arrivée, l'inspecteur attend trois suspects.",
+   "plan": "reunion",
+   "ecran": "Gare de Marseille"
+  },
+  {
+   "texte": "Il leur demande : « Où étiez-vous entre 1 h 30 et 2 h 10 ? »",
+   "tts": "Il leur demande : « Où étiez-vous entre une heure trente et deux heures dix ? »",
+   "plan": "annonce",
+   "bulle": "Où étiez-vous entre 1 h 30 et 2 h 10 ?"
+  },
+  {
+   "texte": "Puis il les interroge, un par un.",
+   "plan": "interroge"
+  }
+ ],
+ "suspects": [
+  {
+   "acc": "controleur",
+   "nom": "Le contrôleur",
+   "court": "Ronde en tête de train",
+   "intro": "Le contrôleur, d'abord :",
+   "dit": "Je faisais ma ronde en tête de train. Des passagers m'ont vu."
+  },
+  {
+   "acc": "serveur",
+   "nom": "Le serveur",
+   "court": "Comptait la caisse du bar",
+   "intro": "Le serveur du wagon-bar :",
+   "dit": "J'ai fermé le bar à 1 h, puis compté la caisse jusqu'à 2 h 30.",
+   "tts": "J'ai fermé le bar à une heure, puis compté la caisse jusqu'à deux heures trente."
+  },
+  {
+   "acc": "musicien",
+   "nom": "Le musicien",
+   "court": "Sur le quai à Lyon",
+   "intro": "Et enfin, le musicien :",
+   "dit": "J'étouffais. Je suis descendu fumer sur le quai, à Lyon, vers 1 h 45.",
+   "tts": "J'étouffais. Je suis descendu fumer sur le quai, à Lyon, vers une heure quarante-cinq."
+  }
+ ],
+ "carnet": "L'inspecteur sourit. L'un d'eux vient de se trahir.",
+ "indices": [
+  "Vol entre 1 h 30 et 2 h 10",
+  "Paris-Marseille, sans arrêt"
+ ],
+ "fin": "Alors, qui a volé la mallette ? Abonne-toi pour la prochaine enquête !",
+ "question_fin": "Qui a volé la mallette ?",
+ "reponse": "Le musicien : il dit être descendu fumer sur le quai à Lyon vers 1 h 45, mais le train est direct et ne s'arrête nulle part avant Marseille. Il n'a jamais pu descendre.",
+ "legende": "Enquête n°4 🔍 Une mallette de bijoux disparaît dans un train de nuit… Qui ment ? Écris son nom en commentaire 👇 Envoie-la à quelqu'un qui se croit malin 👀 #enquete #enigme #detective #mystere #fyp",
+ "audio": "voix/2026-12-01_enquete.mp3",
+ "mots": "voix/2026-12-01_enquete_mots.json"
+}

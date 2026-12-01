@@ -167,7 +167,11 @@ class EnqueteBaton:
         if name == "hook":                                         # dès la 1re image : l'objet a disparu + phrase choc
             B.fond(cr, (640, GROUND - 450, 560))
             ox, oy = D.interieur(cr, self.decor, "disparu", lt)
-            ty = max(560, oy - 230); B.etiquette(cr, None, "", ox, ty, oy - 60, CORAIL, 1.0)
+            if oy - 230 >= 560: ty = oy - 230; B.etiquette(cr, None, "", ox, ty, oy - 60, CORAIL, 1.0)
+            else:                                                  # pas de place sous le bandeau : étiquette sous l'objet
+                ty = oy + 170; cr.set_source_rgba(*(v / 255 for v in CORAIL), 1.0); cr.set_line_width(6)
+                cr.move_to(ox, ty - 30); cr.line_to(ox, oy + 76); cr.stroke()
+                cr.move_to(ox - 14, oy + 80); cr.line_to(ox + 14, oy + 80); cr.line_to(ox, oy + 60); cr.close_path(); cr.fill()
             ops.txt(c.get("etiquette_hook", "DISPARU !"), ox, ty, 34, ENCRE, 1.0, "Black", CORAIL)
             phr = [p_.strip() + ("" if p_.strip().endswith(("!", "?", ".")) else ".") for p_ in c["accroche"].upper().split(". ") if p_.strip()]
             rows = []                                              # une phrase par ligne (repliée si trop longue)
