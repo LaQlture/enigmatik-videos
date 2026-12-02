@@ -99,6 +99,27 @@ class EnigmesAudio(Enigmes):
             os.remove(p + ".f32"); d = round(len(seg) / SR, 3)
             self.DUR[k] = max(MUET[k], d + 0.3) if k in ("mid", "outro") else d
 
+    # ---------- zone visible TikTok (02/12) ----------
+    # Sur un téléphone, TikTok rogne ~50 px de chaque côté, la barre de recherche / les onglets cachent le haut
+    # (~225 px), les boutons sont à droite (x > 890 entre y 930 et 1600) et la légende en bas (y > 1575).
+    # Le contenu dessiné (x 50-950, y 165-1350) est donc réduit (×0.89) et recalé dans x 85-890, y 320-1375.
+    SAFE_S, SAFE_X, SAFE_Y = 0.89, 85 - 0.89 * 50, 320 - 0.89 * 165
+
+    def _safe(self, im):
+        if not hasattr(self, "_safe_mask"):
+            w, h = round(im.width * self.SAFE_S), round(im.height * self.SAFE_S); f = 30
+            m = Image.new("L", (w, h), 255); dm = ImageDraw.Draw(m)
+            for k in range(f):                                  # bords fondus : pas de couture avec le fond
+                v = int(255 * k / f); dm.rectangle([k, k, w - 1 - k, h - 1 - k], outline=v)
+            self._safe_mask = m
+        m = self._safe_mask; out = self.BG.copy().convert("RGBA")
+        out.paste(im.resize(m.size, Image.LANCZOS), (round(self.SAFE_X), round(self.SAFE_Y)), m)
+        return out
+
+    def frame_fn(self, name):
+        f = super().frame_fn(name)
+        return lambda t: self._safe(f(t))
+
     # ---------- ouverture directe sur l'énigme 1 ----------
     def timing(self, i):
         if i != 1: return super().timing(i)

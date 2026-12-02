@@ -177,9 +177,9 @@ class EnqueteBaton:
             rows = []                                              # une phrase par ligne (repliée si trop longue)
             for k, p_ in enumerate(phr[:3]):
                 sz = 62 if k == 0 else 54
-                rows += [(ln, sz, JAUNE if k == 0 else CREME) for ln in wrap(p_, font(sz, "Black"), 940)]
-            hh = sum(sz * 1.25 for _, sz, _ in rows) + 70; y = 170
-            cr.set_source_rgba(0.08, 0.05, 0.16, 0.88); D.rrect(cr, 40, y, 1000, hh, 36); cr.fill()
+                rows += [(ln, sz, JAUNE if k == 0 else CREME) for ln in wrap(p_, font(sz, "Black"), 800)]
+            hh = sum(sz * 1.25 for _, sz, _ in rows) + 70; y = 270          # zone visible TikTok : y > 230, x 90-990
+            cr.set_source_rgba(0.08, 0.05, 0.16, 0.88); D.rrect(cr, 100, y, 880, hh, 36); cr.fill()
             y += 35
             for ln, sz, col in rows: ops.txt(ln, 540, y + sz * 0.62, sz, col, 1.0); y += sz * 1.25
             ops.txt(" ".join(c["titre"]), 540, 1480, 30, (190, 170, 235), fade(lt, 0.4, 99))
@@ -202,7 +202,7 @@ class EnqueteBaton:
                 if la > 0:
                     ty = max(260, oy - 230); B.etiquette(cr, None, "", ox, ty, oy - 60, CORAIL, la)
                     ops.txt(r["etiquette"], ox, ty, 34, ENCRE, la, "Black", CORAIL)
-            if r.get("ecran"): ops.txt(r["ecran"], 540, 200, 66, CREME, fade(lt, 0.1, 99))
+            if r.get("ecran"): ops.txt(r["ecran"], 540, 300, 66, CREME, fade(lt, 0.1, 99))
             sub = kw["i"]
         elif name == "document":                                   # fiche avec une ligne surlignée
             r = c["recit"][kw["i"]]
@@ -250,8 +250,8 @@ class EnqueteBaton:
                     ((0.5 + 0.5 * math.sin(lt * 17)) if self.apercu and kw["ts"] <= lt < dur - 0.6 else 0))
             p = eout((lt - 0.05) / 0.45)
             B.baton(cr, 700 + (1 - p) * 500, 1.15, acc=s["acc"], face=-1, pose="seau" if s["acc"] == "menage" else None, t=lt, talk=talk)
-            ops.txt(f"SUSPECT {i + 1}/3", 540, 210, 34, (190, 170, 235), fade(lt, 0.0, 99))
-            ops.txt(s["nom"].upper(), 540, 282, 44, ENCRE, ease(lt / 0.3), "Black", pill(s["acc"]))
+            ops.txt(f"SUSPECT {i + 1}/3", 540, 290, 34, (190, 170, 235), fade(lt, 0.0, 99))
+            ops.txt(s["nom"].upper(), 540, 362, 44, ENCRE, ease(lt / 0.3), "Black", pill(s["acc"]))
             bulle(cr, ops, s["dit"], 560, 620, 760, (680, GROUND - 450), ease((lt - kw["ts"] + 0.15) / 0.3), 40)
         elif name == "indices":
             B.fond(cr, (540, 700, 640))
@@ -277,12 +277,12 @@ class EnqueteBaton:
             g = cairo.RadialGradient(540, 640, 0, 540, 640, 260); g.add_color_stop_rgba(0, *GOLD, 0.3 * q); g.add_color_stop_rgba(1, *GOLD, 0)
             cr.set_source(g); cr.arc(540, 640, 260, 0, 2 * math.pi); cr.fill()
             ops.txt("?", 540, 650, 220, JAUNE, q)
-            ops.para(self.c["question_fin"], 540, 330, 900, 70, CREME, ease(lt / 0.4))
+            ops.para(self.c["question_fin"], 540, 360, 820, 70, CREME, ease(lt / 0.4))
             ops.txt("TA RÉPONSE EN COMMENTAIRE", 540, 1480, 34, ENCRE, ease((lt - 1.0) / 0.4), "Black", JAUNE)
         # sous-titre
         if sub is not None:
             s = self.c["recit"][sub]["texte"] if isinstance(sub, int) else (self.c[sub]["texte"] if sub == "appel" else self.c[sub])
-            ops.para(s, 540, 1430, 900, 46, CREME, ease((lt - 0.1) / 0.25), "Black", 5)
+            ops.para(s, 500, 1430, 760, 46, CREME, ease((lt - 0.1) / 0.25), "Black", 5)   # évite les boutons TikTok à droite
 
     def frame(self, t):
         k = max(j for j, (_, t0, _, _) in enumerate(self.tl) if t >= t0 - 1e-9)
