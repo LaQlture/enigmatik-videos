@@ -1,0 +1,114 @@
+{
+ "type": "enigmes",
+ "date": "2026-12-02",
+ "voix_elevenlabs": {
+  "voice_id": "eaGBbHXreemvYFjnRcMw",
+  "nom": "Tomas",
+  "model_id": "eleven_v4"
+ },
+ "accroche": {
+  "texte": "95 % ratent la première. Et toi ?",
+  "tts": "Quatre-vingt-quinze pour cent ratent la première. Et toi ?"
+ },
+ "commentaire": {
+  "texte": "Écris ton score au fur et à mesure !"
+ },
+ "milieu": {
+  "texte": "Abonne-toi, un nouveau quiz chaque jour !"
+ },
+ "partage": {
+  "texte": "Envoie-le à ton ami qui a réponse à tout"
+ },
+ "fin": {
+  "texte": "Alors, combien sur cinq ?"
+ },
+ "enigmes": [
+  {
+   "format": "intrus",
+   "items": [
+    "Tomate",
+    "Avocat",
+    "Concombre",
+    "Carotte"
+   ],
+   "ans": 3,
+   "reponse": "Carotte",
+   "explication": "Tomate, avocat et concombre sont des fruits pour les botanistes. La carotte est une racine."
+  },
+  {
+   "format": "logique",
+   "texte": "Pendant une course, tu doubles le deuxième. À quelle place es-tu maintenant ?",
+   "reponse": "Deuxième",
+   "explication": "Tu prends sa place : tu es deuxième, pas premier !"
+  },
+  {
+   "format": "suite",
+   "consigne": "Quelle lettre complète la suite ?",
+   "items": [
+    "Z",
+    "X",
+    "U",
+    "Q",
+    "?"
+   ],
+   "reponse": "L",
+   "tts_reponse": "la lettre L",
+   "explication": "On recule de 2, 3, 4 puis 5 lettres : Z, X, U, Q… et L."
+  },
+  {
+   "format": "symboles",
+   "lignes": [
+    [
+     "hexagone",
+     "+",
+     "hexagone",
+     "+",
+     "hexagone",
+     "=",
+     "24"
+    ],
+    [
+     "hexagone",
+     "-",
+     "cercle",
+     "=",
+     "5"
+    ],
+    [
+     "cercle",
+     "×",
+     "etoile",
+     "=",
+     "6"
+    ],
+    [
+     "etoile",
+     "+",
+     "cercle",
+     "×",
+     "hexagone",
+     "=",
+     "?"
+    ]
+   ],
+   "valeurs": {
+    "hexagone": 8,
+    "cercle": 3,
+    "etoile": 2
+   },
+   "reponse": "26",
+   "explication": "Hexagone 8, cercle 3, étoile 2. Multiplication d'abord : 2 + 24 = 26 (pas 40 !)."
+  },
+  {
+   "format": "logique",
+   "texte": "Une raquette et une balle coûtent 1,10 € en tout. La raquette coûte 1 € de plus que la balle. Combien coûte la balle ?",
+   "tts": "Une raquette et une balle coûtent un euro dix en tout. La raquette coûte un euro de plus que la balle. Combien coûte la balle ?",
+   "reponse": "5 centimes",
+   "tts_reponse": "cinq centimes",
+   "explication": "Balle 0,05 € + raquette 1,05 € = 1,10 €. Avec 10 centimes, l'écart ne serait que de 90 centimes."
+  }
+ ],
+ "legende": "Quiz n°4 🧠 95 % ratent la première… et toi ? Envoie-le à ton ami qui a réponse à tout 👀 Ton score en commentaire 👇 #enigme #cassetete #logique #quiz #fyp",
+ "audio": "voix/2026-12-02_enigmes.mp3",
+ "mots": "voix/2026-12-02_enigmes_mots.json"
+}

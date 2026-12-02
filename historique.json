@@ -220,5 +220,60 @@
   "reponse": "2 minutes",
   "cle": "train 1 km roule a 1 km par minute il traverse tunnel 1 km combien minutes faut il pour qu il soit entierement passe",
   "resume": "Un train de 1 km roule à 1 km par minute. Il traverse un tunnel de 1 km. Combien de minutes faut-il pour qu'il soit entièrement passé ?"
+ },
+ {
+  "date": "2026-12-02",
+  "format": "intrus",
+  "reponse": "carotte",
+  "cle": [
+   "avocat",
+   "carotte",
+   "concombre",
+   "tomate"
+  ],
+  "resume": "Tomate Avocat Concombre Carotte"
+ },
+ {
+  "date": "2026-12-02",
+  "format": "logique",
+  "reponse": "deuxieme",
+  "cle": "pendant course tu doubles deuxieme a quelle place es tu maintenant",
+  "resume": "Pendant une course, tu doubles le deuxième. À quelle place es-tu maintenant ?"
+ },
+ {
+  "date": "2026-12-02",
+  "format": "suite",
+  "reponse": "",
+  "cle": [
+   "z",
+   "x",
+   "u",
+   "q"
+  ],
+  "resume": "Z X U Q ?"
+ },
+ {
+  "date": "2026-12-02",
+  "format": "symboles",
+  "reponse": "26",
+  "cle": [
+   "cercle=3",
+   "etoile=2",
+   "hexagone=8"
+  ],
+  "lignes": [
+   "hexagone + hexagone + hexagone = 24",
+   "hexagone - cercle = 5",
+   "cercle × etoile = 6",
+   "etoile + cercle × hexagone = ?"
+  ],
+  "resume": "hexagone + hexagone + hexagone = 24 | hexagone - cercle = 5 | cercle × etoile = 6 | etoile + cercle × hexagone = ?"
+ },
+ {
+  "date": "2026-12-02",
+  "format": "logique",
+  "reponse": "5 centimes",
+  "cle": "raquette et balle coutent 1 10 en tout raquette coute 1 plus que balle combien coute balle",
+  "resume": "Une raquette et une balle coûtent 1,10 € en tout. La raquette coûte 1 € de plus que la balle. Combien coûte la balle ?"
  }
 ]
