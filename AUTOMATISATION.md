@@ -2,10 +2,9 @@
 
 Mode d'emploi suivi chaque jour par la tâche programmée. **Une vidéo par jour, publiée à 12 h 00 (heure de Paris)
 sur TikTok (@enigmatik.1) et YouTube Shorts (chaîne Enigmatik).**
-**Rythme depuis le 01/12 (décidé après l'analyse des stats du 30/11) : 2 enquêtes pour 1 quiz.**
-`n = (date du jour − 2026-12-01)` en jours → **n % 3 == 2 → QUIZ**, sinon **ENQUÊTE**
-(01/12 enquête, 02/12 enquête, 03/12 quiz, 04/12 enquête, 05/12 enquête, 06/12 quiz…).
-Exception crédits : voir l'étape 1 (une enquête peut être remplacée par un quiz).
+**Rythme depuis le 03/12 (décision de l'utilisateur) : 1 ENQUÊTE par jour, tous les jours. Plus de quiz**
+(les enquêtes marchent 2 fois mieux ; on veut les analyser seules). Ne JAMAIS remplacer une enquête par un quiz,
+même faute de crédits : voir l'étape 1. Les sections « quiz » plus bas ne servent plus que si l'utilisateur le redemande.
 
 **Les 4 règles qui viennent des stats (à respecter dans chaque vidéo) :**
 1. **Tout se joue dans les 3 premières secondes** (les gens partaient après 6 à 8 s) : la vidéo démarre directement
@@ -33,11 +32,12 @@ bash pipeline/setup.sh
 `account_get_usage` : `reste = character_limit − character_count` ; date de recharge = `next_character_count_reset_unix`
 (heure de Paris). `jours = nombre de vidéos encore à faire avant la recharge, aujourd'hui compris` (si la recharge
 tombe avant 9 h 30 un jour donné, ce jour-là ne compte pas). `moyenne = reste ÷ jours`.
-- Jour ENQUÊTE : si `moyenne ≥ 850` et `reste ≥ 1 000` → enquête. Sinon → faire un **quiz** à la place (le dire dans le résumé).
-- Jour QUIZ (ou enquête remplacée) : il faut `reste ≥ 750`.
-- Sinon : ne rien générer, envoyer un message clair (crédits épuisés, date de recharge) et s'arrêter.
-Le forfait Starter (≈ 31 350 caractères/mois) tient le rythme 2 enquêtes / 1 quiz **seulement** si les textes
-respectent les plafonds : enquête ≤ 920 caractères, quiz ≤ 700 (mesurés avec `--texte`, voir plus bas).
+- Si `reste ≥ 1 000` → enquête (≤ 920 caractères lus, mesurés avec `--texte`).
+- Sinon : ne rien générer, ne PAS faire de quiz à la place, envoyer un message clair : crédits épuisés, date de
+  recharge, et proposer de passer au forfait ElevenLabs « Creator » (l'utilisateur décide), puis s'arrêter.
+- Dans le résumé de chaque jour, indiquer `reste` et le nombre d'enquêtes encore possibles (`reste ÷ 950`) avant la
+  recharge ; si ce nombre est inférieur à `jours`, prévenir l'utilisateur dès maintenant (le compte ElevenLabs est
+  aussi utilisé par Revers, qui consomme ~2 700 crédits par épisode).
 
 ## 2A. QUIZ → `contenu/<date>_enigmes.json`
 Exemples validés par l'utilisateur : `contenu/2026-11-28_enigmes.json` et `contenu/2026-11-30_enigmes.json`.
