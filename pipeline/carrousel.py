@@ -127,7 +127,8 @@ def allumette(cr, x0, y0, x1, y1, col=(0.93, 0.86, 0.70), tete=ROUGE, a=1.0):
 def allumettes(cr, expr, cx, cy, surligne=None, col_s=GOLD):
     """Équation en allumettes (chiffres 7 segments, + - =). surligne = (indice du caractère, segment) en doré."""
     w, h, g = 86, 150, 34; larg = {"+": 90, "-": 90, "=": 90}
-    total = sum(larg.get(ch, w) + g for ch in expr) - g; x = cx - total / 2; top = cy - h / 2
+    total = sum(larg.get(ch, w) + g for ch in expr) - g; k = min(1.0, 740 / total)    # tient dans la zone visible
+    cr.save(); cr.translate(cx, cy); cr.scale(k, k); x = -total / 2; top = -h / 2
     for i, ch in enumerate(expr):
         col = lambda sg: col_s if surligne and surligne[0] == i and surligne[1] == sg else (0.93, 0.86, 0.70)
         if ch in SEG:
@@ -142,10 +143,20 @@ def allumettes(cr, expr, cx, cy, surligne=None, col_s=GOLD):
             if ch == "+": allumette(cr, x + 45, m - 35, x + 45, m + 35, col=col("v"))
             if ch == "=": allumette(cr, x + 10, m - 18, x + 80, m - 18, col=col("h")); allumette(cr, x + 10, m + 18, x + 80, m + 18, col=col("h2"))
             x += larg[ch] + g
+    cr.restore()
 
 
 def suite(ui, termes, cy):
-    n = len(termes); w = min(150, (SAFE_X1 - SAFE_X0 - (n - 1) * 16) / n); x = SAFE_X0
+    n = len(termes)
+    if max(len(str(t)) for t in termes) > 3:                          # longs termes : une ligne par terme
+        hh, gap = 70, 12; y = cy - (n * (hh + gap) - gap) / 2
+        for t in termes:
+            q = str(t) == "?"; col = GOLD if q else WHITE
+            ui.d.rounded_rectangle((300, y, 780, y + hh), radius=12, outline=tuple(int(v * 255) for v in col) + (255,), width=4,
+                                   fill=(40, 34, 18, 255) if q else (18, 18, 22, 255))
+            ui.txt(str(t), 540, y + hh / 2, 44, col, 1.0, anchor="mm"); y += hh + gap
+        return
+    w = min(150, (SAFE_X1 - SAFE_X0 - (n - 1) * 16) / n); x = SAFE_X0
     for t in termes:
         q = str(t) == "?"; col = GOLD if q else WHITE
         ui.d.rounded_rectangle((x, cy - w / 2, x + w, cy + w / 2), radius=14, outline=tuple(int(v * 255) for v in col) + (255,), width=4,
@@ -172,7 +183,7 @@ class CarrouselEnigmes:
 
         def couverture(cr, ui):
             projecteur(cr, 560, GOLD, 0.8, 300, T); inspecteur(cr, 560, -1, T, 1.0)
-            ui.txt("?", 360, GROUND - 560, 260, GOLD, 1.0, anchor="mm")
+            ui.txt("?", 350, GROUND - 400, 230, GOLD, 1.0, anchor="mm")
             ui.txt(c.get("serie", "ÉNIGMES"), SAFE_X0, 285, 26, GRIS)
             y = 370
             for k, phr in enumerate([p for p in re.split(r"(?<=[.!?])\s+", c["accroche"]) if p][:3]):

@@ -1,32 +1,57 @@
 {
+ "type": "enigmes",
  "date": "2026-12-04",
  "numero": 1,
- "serie": "ENQUÊTE EN IMAGES N°1",
- "decor": "bateau",
- "accroche": "Un trophée volé en pleine mer. Trois suspects. Un menteur.",
- "contexte": "Un yacht, en pleine mer. Entre 21 h et 22 h, le trophée de la régate disparaît de la cabine du propriétaire. Personne n'a pu monter ni descendre du bateau.",
- "regle": "Un seul des trois suspects ment. Compare bien leurs témoignages.",
- "suspects": [
+ "serie": "ÉNIGMES N°1",
+ "score": "COMBIEN SUR 3 ?",
+ "accroche": "3 énigmes, de plus en plus dures. Tu tiens jusqu'à la dernière ?",
+ "enigmes": [
   {
-   "acc": "marin",
-   "nom": "Le marin",
-   "action": "montre",
-   "dit": "J'étais à la proue, seul, toute la soirée."
+   "categorie": "Allumettes",
+   "question": "Déplace UNE seule allumette pour que l'égalité soit juste.",
+   "visuel": {
+    "type": "allumettes",
+    "expr": "5+7=2",
+    "solution": "9-7=2",
+    "deplacee": [
+     0,
+     "b"
+    ]
+   },
+   "reponse": "9 − 7 = 2",
+   "explication": "On prend la barre verticale du « + » (qui devient « − ») et on la pose sur le 5, qui devient un 9."
   },
   {
-   "acc": "capitaine",
-   "nom": "Le capitaine",
-   "action": "montre",
-   "dit": "Je n'ai pas quitté la barre. Et le marin était avec moi."
+   "categorie": "Logique",
+   "question": "Un nénuphar double de taille chaque jour. Il couvre tout l'étang en 48 jours. En combien de jours en couvre-t-il la moitié ?",
+   "reponse": "47 jours",
+   "explication": "Il double chaque jour : la veille du 48e jour, il couvrait exactement la moitié. Le piège, c'est de répondre 24."
   },
   {
-   "acc": "chef",
-   "nom": "Le chef",
-   "action": "petrit",
-   "dit": "À 21 h 15, le capitaine est descendu en cuisine me demander un café."
+   "categorie": "Suite",
+   "question": "Quelle est la ligne suivante ?",
+   "visuel": {
+    "type": "suite",
+    "termes": [
+     "1",
+     "11",
+     "21",
+     "1211",
+     "111221",
+     "?"
+    ],
+    "solution": [
+     "1",
+     "11",
+     "21",
+     "1211",
+     "111221",
+     "312211"
+    ]
+   },
+   "reponse": "312211",
+   "explication": "Chaque ligne décrit la précédente à voix haute : 111221 = « trois 1, deux 2, un 1 » → 3 1 2 2 1 1."
   }
  ],
- "coupable": 1,
- "explication": "Teste chaque cas : si le marin ou le chef mentait, les deux autres se contrediraient. Seul cas possible : le capitaine ment.",
- "legende": "Enquête en images n°1 🔍 Un trophée disparaît sur un yacht… Un seul suspect ment. Écris son nom AVANT de glisser 👉 #enquete #enigme #detective #mystere #fyp"
+ "legende": "Énigmes n°1 🧠 3 énigmes, de plus en plus dures… La dernière va te rendre fou. Ton score en commentaire 👇 #enigme #cassetete #logique #defi #fyp"
 }

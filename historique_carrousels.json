@@ -1,4 +1,46 @@
 [
- {"date": "2026-12-04", "numero": 1, "decor": "bateau", "objet": "trophée de régate", "suspects": ["marin", "capitaine", "chef"], "coupable": "le capitaine", "place_coupable": 2, "type": "un seul ment (contradictions croisées)"},
- {"date": "2026-12-04", "numero": 2, "decor": "train", "objet": "portefeuille", "suspects": ["controleur", "musicien", "voyageuse"], "coupable": "la voyageuse", "place_coupable": 3, "type": "un seul ment (la « dormeuse » faisait semblant)"}
+ {
+  "date": "2026-12-04",
+  "numero": 1,
+  "type": "enigmes",
+  "enigmes": [
+   {
+    "categorie": "allumettes",
+    "cle": "5+7=2 -> 9-7=2",
+    "reponse": "9-7=2"
+   },
+   {
+    "categorie": "logique",
+    "cle": "nenuphar double chaque jour 48 jours moitie",
+    "reponse": "47 jours"
+   },
+   {
+    "categorie": "suite",
+    "cle": "suite audioactive 1 11 21 1211 111221",
+    "reponse": "312211"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-04",
+  "numero": 2,
+  "type": "enigmes",
+  "enigmes": [
+   {
+    "categorie": "allumettes",
+    "cle": "8+3-4=0 -> 9+3-4=8",
+    "reponse": "9+3-4=8"
+   },
+   {
+    "categorie": "logique",
+    "cle": "portrait ni frere ni soeur pere de cet homme fils de mon pere",
+    "reponse": "son fils"
+   },
+   {
+    "categorie": "suite",
+    "cle": "produit des chiffres 77 49 36 18",
+    "reponse": "8"
+   }
+  ]
+ }
 ]

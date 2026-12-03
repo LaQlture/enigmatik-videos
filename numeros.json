@@ -1,6 +1,1 @@
-{
- "_info": "Dernier numéro publié de chaque série (Enquête n°X / Quiz n°X). Le prochain = ce nombre + 1.",
- "enquete": 5,
- "quiz": 4,
- "carrousel": 2
-}
+{"_info": "Dernier numéro publié de chaque série (Enquête n°X / Quiz n°X). Le prochain = ce nombre + 1.", "enquete": 5, "quiz": 4, "carrousel": 2}
