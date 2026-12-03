@@ -1,0 +1,98 @@
+{
+ "type": "enquete_baton",
+ "date": "2026-12-03",
+ "decor": "bateau",
+ "titre": [
+  "L'ÉNIGME",
+  "DU YACHT"
+ ],
+ "voix_elevenlabs": {
+  "voice_id": "eaGBbHXreemvYFjnRcMw",
+  "nom": "Tomas",
+  "model_id": "eleven_v4"
+ },
+ "musique": false,
+ "volume_bruitages": 0.0,
+ "accroche": "Un collier volé en mer. Un des trois ment.",
+ "etiquette_hook": "DISPARU !",
+ "appel": {
+  "texte": "Écoute bien leurs alibis, et écris le nom du menteur en commentaire !"
+ },
+ "recit": [
+  {
+   "texte": "Minuit. Un yacht dort, ancré au large de Nice.",
+   "plan": "lieu",
+   "ecran": "Minuit"
+  },
+  {
+   "texte": "Une passagère ouvre son écrin : il est vide.",
+   "plan": "objet",
+   "etat": "vide",
+   "perso": "voyageuse",
+   "etiquette": "VIDE !"
+  },
+  {
+   "texte": "Son collier de perles a disparu.",
+   "plan": "objet",
+   "etat": "disparu",
+   "perso": "voyageuse",
+   "entre": false,
+   "etiquette": "DISPARU !",
+   "ecran": "Le collier"
+  },
+  {
+   "texte": "Toute la nuit, un brouillard épais noie la baie : on n'y voit pas à deux mètres.",
+   "plan": "document",
+   "titre": "Bulletin météo",
+   "ligne": "Brouillard : visibilité 2 m"
+  },
+  {
+   "texte": "L'inspecteur monte à bord et réunit trois suspects.",
+   "plan": "reunion",
+   "ecran": "À bord"
+  },
+  {
+   "texte": "Il leur demande : « Où étiez-vous vers minuit ? »",
+   "plan": "annonce",
+   "bulle": "Où étiez-vous vers minuit ?"
+  },
+  {
+   "texte": "Puis il les interroge, un par un.",
+   "plan": "interroge"
+  }
+ ],
+ "suspects": [
+  {
+   "acc": "capitaine",
+   "nom": "Le capitaine",
+   "court": "De quart, sur le radar",
+   "intro": "Le capitaine, d'abord :",
+   "dit": "J'étais de quart à la passerelle, les yeux sur le radar."
+  },
+  {
+   "acc": "chef",
+   "nom": "Le chef",
+   "court": "Rangeait la cuisine",
+   "intro": "Le chef cuisinier :",
+   "dit": "Je rangeais la cuisine, radio à fond. Je n'ai rien entendu."
+  },
+  {
+   "acc": "marin",
+   "nom": "Le marin",
+   "court": "Regardait les lumières de Nice",
+   "intro": "Et enfin, le marin :",
+   "dit": "J'étais sur le pont. J'admirais les lumières de Nice, au loin."
+  }
+ ],
+ "carnet": "L'inspecteur sourit. L'un d'eux vient de se trahir.",
+ "indices": [
+  "Vol vers minuit",
+  "Brouillard : visibilité 2 m"
+ ],
+ "fin": "Alors, qui a volé le collier ? Abonne-toi pour la prochaine enquête !",
+ "question_fin": "Qui a volé le collier ?",
+ "reponse": "Le marin : il dit avoir admiré les lumières de Nice au loin, mais toute la nuit un brouillard épais noyait la baie, on n'y voyait pas à deux mètres. Impossible de voir la côte : il ment.",
+ "legende": "Enquête n°5 🔍 Un collier de perles disparaît sur un yacht en pleine nuit… Qui ment ? Écris son nom en commentaire 👇 Envoie-la à ton pote qui se prend pour Sherlock 👀 #enquete #enigme #detective #mystere #fyp",
+ "audio": "voix/2026-12-03_enquete.mp3",
+ "mots": "voix/2026-12-03_enquete_mots.json"
+}
