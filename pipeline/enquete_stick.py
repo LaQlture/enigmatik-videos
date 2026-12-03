@@ -322,7 +322,8 @@ class Calque:
     def karaoke(self, s, x, y, size, maxw, p, a=1.0, on=WHITE, off=(0.42, 0.42, 0.45), interligne=1.3):
         """Sous-titre mot à mot : les mots déjà prononcés sont allumés (p = avancement 0 → 1)."""
         if a <= 0.01: return y
-        mots = s.upper().split(); f = font(size); n_on = int(round(clamp(p) * len(mots) + 1e-6))
+        s = re.sub(r"\s+([»:;!?])", "\u00a0\\1", s); s = re.sub(r"«\s+", "«\u00a0", s)      # ponctuation française collée
+        mots = [m for m in s.upper().split(" ") if m]; f = font(size); n_on = int(round(clamp(p) * len(mots) + 1e-6))
         lignes, cur = [], []
         for i, m in enumerate(mots):
             if cur and f.getlength(" ".join(mots[j] for j in cur + [i])) > maxw: lignes.append(cur); cur = []

@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-04",
+ "numero": 1,
+ "serie": "ENQUÊTE EN IMAGES N°1",
+ "decor": "bateau",
+ "accroche": "Un trophée volé en pleine mer. Trois suspects. Un menteur.",
+ "contexte": "Un yacht, en pleine mer. Entre 21 h et 22 h, le trophée de la régate disparaît de la cabine du propriétaire. Personne n'a pu monter ni descendre du bateau.",
+ "regle": "Un seul des trois suspects ment. Compare bien leurs témoignages.",
+ "suspects": [
+  {
+   "acc": "marin",
+   "nom": "Le marin",
+   "action": "montre",
+   "dit": "J'étais à la proue, seul, toute la soirée."
+  },
+  {
+   "acc": "capitaine",
+   "nom": "Le capitaine",
+   "action": "montre",
+   "dit": "Je n'ai pas quitté la barre. Et le marin était avec moi."
+  },
+  {
+   "acc": "chef",
+   "nom": "Le chef",
+   "action": "petrit",
+   "dit": "À 21 h 15, le capitaine est descendu en cuisine me demander un café."
+  }
+ ],
+ "coupable": 1,
+ "explication": "Teste chaque cas : si le marin ou le chef mentait, les deux autres se contrediraient. Seul cas possible : le capitaine ment.",
+ "legende": "Enquête en images n°1 🔍 Un trophée disparaît sur un yacht… Un seul suspect ment. Écris son nom AVANT de glisser 👉 #enquete #enigme #detective #mystere #fyp"
+}
