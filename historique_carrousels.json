@@ -19,10 +19,11 @@
     "cle": "suite audioactive 1 11 21 1211 111221",
     "reponse": "312211"
    }
-  ]
+  ],
+  "envoye_le": "2026-12-03"
  },
  {
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "numero": 2,
   "type": "enigmes",
   "enigmes": [
@@ -41,7 +42,8 @@
     "cle": "produit des chiffres 77 49 36 18",
     "reponse": "8"
    }
-  ]
+  ],
+  "envoye_le": "2026-12-03"
  },
  {
   "date": "2026-12-04",
@@ -63,10 +65,11 @@
     "cle": "carres ecrits a l envers 1 4 9 61 52 63",
     "reponse": "94"
    }
-  ]
+  ],
+  "envoye_le": "2026-12-03"
  },
  {
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "numero": 4,
   "type": "enigmes",
   "enigmes": [
@@ -85,6 +88,7 @@
     "cle": "parking a l envers 16 06 68 88 ? 98",
     "reponse": "87"
    }
-  ]
+  ],
+  "envoye_le": null
  }
 ]

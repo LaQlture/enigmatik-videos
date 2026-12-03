@@ -3,23 +3,31 @@
 Décidé le 03/12 : 2 carrousels par jour pour gagner des abonnés en attendant la monétisation.
 **Les carrousels sont des ÉNIGMES** (3 énigmes + leurs réponses). Les ENQUÊTES restent en VIDÉO uniquement — jamais
 d'enquête en carrousel.
-Programmés dans Buffer en **RAPPEL** (`schedulingType: "notification"`) à **8 h 00** (heure de Paris) le lendemain :
-l'utilisateur reçoit la notification, choisit la musique et publie lui-même. TikTok « enigmatik.1 » SEULEMENT —
-jamais YouTube, jamais la.qlture.
+
+**Livraison (changée le 03/12 au soir) : PLUS AUCUN POST BUFFER pour les carrousels.** Chaque soir, Claude envoie
+directement à l'utilisateur, dans sa conversation, les images des carrousels du LENDEMAIN (SendUserFile, image par
+image dans l'ordre 01 → 08, un envoi par carrousel) + la légende de chacun à copier. L'utilisateur publie lui-même sur
+TikTok « enigmatik.1 » avec la musique de son choix. Jamais YouTube, jamais la.qlture.
+
+Suivi dans `historique_carrousels.json` : `date` = jour où le carrousel doit être publié, `envoye_le` = jour où les
+images ont été envoyées (null = pas encore envoyé). Les fichiers `carrousels/<date>_<n>.json` gardent le nom du jour
+où ils ont été fabriqués : c'est l'historique qui fait foi pour la date de publication.
 
 ## Format (validé le 03/12) — 8 images
 1. couverture (inspecteur + gros « ? » + accroche) → 2. énigme 1 → 3. réponse 1 → 4. énigme 2 → 5. réponse 2
 → 6. énigme 3 → 7. réponse 3 → 8. « Combien sur 3 ? » + abonne-toi.
 Modèles : `carrousels/2026-12-04_1.json` et `carrousels/2026-12-04_2.json` (`"type": "enigmes"`).
 
-## Chaque soir (tâche « Carrousels Enigmatik »)
-1. Date cible = demain (Paris). Si Buffer a déjà 2 posts à images prévus demain sur enigmatik.1 → ne rien faire.
-2. Écrire 2 carrousels `carrousels/<date>_1.json` et `carrousels/<date>_2.json`, 3 énigmes chacun.
+## Chaque soir (vers 20 h 40, rappel dans la conversation de l'utilisateur)
+1. Date cible = demain (Paris). Compter dans `historique_carrousels.json` les carrousels prévus à cette date : il en
+   faut 2. Ceux déjà fabriqués mais pas encore envoyés (`envoye_le` null) sont envoyés tels quels ; fabriquer seulement
+   ceux qui manquent.
+2. Pour chaque carrousel à fabriquer, écrire `carrousels/<date du jour de fabrication>_<n>.json` avec 3 énigmes.
    - **Difficulté croissante** dans chaque carrousel : énigme 1 faisable (accroche), énigme 2 piège d'intuition,
      énigme 3 vraiment dure (la plupart échouent). Jamais d'énigme « d'enfant ».
    - **3 catégories différentes par carrousel**, à varier entre :
-     `Allumettes` (visuel `allumettes`), `Suite` (visuel `suite`), `Logique` / `Devinette` / `Calcul` / `Piège`
-     (sans visuel : `visuel` absent → l'inspecteur qui réfléchit).
+     `Allumettes` (visuel `allumettes`), `Suite` / `Parking` (visuel `suite`), `Logique` / `Devinette` / `Calcul` /
+     `Piège` (sans visuel : `visuel` absent → l'inspecteur qui réfléchit).
    - **Allumettes** : `{"type":"allumettes","expr":"8+3-4=0","solution":"9+3-4=8","deplacee":[indice, segment]}`
      (chiffres 7 segments a-g, `+` = h+v, `-` = h). `deplacee` = caractère et segment où l'allumette ARRIVE (doré).
      **Obligatoire** : vérifier avec le solveur (ci-dessous) que l'équation de départ est fausse et qu'il existe
@@ -31,22 +39,19 @@ Modèles : `carrousels/2026-12-04_1.json` et `carrousels/2026-12-04_2.json` (`"t
      quiz vidéo : machines, escargot, raquette/balle, train/tunnel, père de Marie, doubler le 2e, etc.), ni une
      simple variante chiffrée de l'une d'elles.
    - Textes : `question` ≤ 150 caractères, `reponse` courte (≤ 20 caractères), `explication` ≤ 150 caractères
-     (3 lignes max), `categorie` 1 mot. `accroche` : 2 phrases courtes, jamais de « x % des gens ».
-   - `serie` : « ÉNIGMES N°X » (X = `numeros.json` → `carrousel` + 1, puis + 2), `score` : « COMBIEN SUR 3 ? ».
+     (3 lignes max), `categorie` 1 mot. `accroche` : 2 phrases courtes, jamais de « x % des gens » ni de fait
+     invérifiable.
+   - `serie` : « ÉNIGMES N°X » (X = `numeros.json` → `carrousel` + 1), `score` : « COMBIEN SUR 3 ? ».
    - `legende` : « Énigmes n°X 🧠 … Ton score en commentaire 👇 » + **5 hashtags MAX** (ex. #enigme #cassetete
      #logique #defi #fyp). Toujours « n°X », jamais « #X ».
-3. `python3 pipeline/carrousel.py carrousels/<date>_<n>.json` → 8 images. Ouvrir avec Read une planche réduite des
-   8 images de chaque carrousel : texte lisible, rien qui se chevauche, rien de coupé, rien sous y ≈ 1560 ni à
-   droite de x 890 entre y 930 et 1600 (boutons TikTok).
-4. Mettre à jour `historique_carrousels.json` (date, numero, type enigmes, pour chaque énigme : categorie, cle, reponse)
-   et `numeros.json` (`carrousel`), puis `git add -A carrousels historique_carrousels.json numeros.json && git commit
-   && git -c push.negotiate=true push origin main`. Liens épinglés au commit :
-   `https://raw.githubusercontent.com/LaQlture/enigmatik-videos/<commit>/carrousels/<date>_<n>/01.png` … `08.png`
-   → vérifier un code 200 pour chaque image.
-5. Buffer `create_post` pour chaque carrousel : `channelId` d'enigmatik.1 (6b08d5d08541f09ecbb9b47c),
-   `schedulingType: "notification"`, `mode: "customScheduled"`, `dueAt: <date>T08:00:00+01:00` (+02:00 l'été),
-   `text` = la légende, `assets` = les 8 images dans l'ordre (`{"image": {"url": …, "metadata": {"altText": …}}}`).
-6. Résumé : pour chaque carrousel, les 3 énigmes et leurs réponses (une ligne chacune).
+3. `python3 pipeline/carrousel.py carrousels/<fichier>.json` → 8 images. Ouvrir avec Read une planche réduite des
+   8 images : texte lisible, rien qui se chevauche, rien de coupé, rien sous y ≈ 1560 ni à droite de x 890 entre
+   y 930 et 1600 (boutons TikTok).
+4. Envoyer à l'utilisateur : SendUserFile des 8 images (dans l'ordre) pour chaque carrousel de demain, puis un message
+   avec les légendes à copier et, pour chaque énigme, la réponse en une ligne.
+5. Mettre à jour `historique_carrousels.json` (numero, date de publication, envoye_le, et pour chaque énigme :
+   categorie, cle, reponse) et `numeros.json` (`carrousel`), puis commit + `git -c push.negotiate=true push origin main`.
+6. Reprogrammer ce rappel pour le lendemain soir (send_later, même texte).
 
 ## Solveur allumettes (à coller dans /tmp/solve.py)
 ```python
