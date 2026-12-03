@@ -1,3 +1,5 @@
+> **ARRÊT TOTAL demandé par l'utilisateur le 04/12/2026 à 00 h 32 : ne plus rien générer ni programmer pour Enigmatik (vidéos, carrousels, analyses). Tâches programmées désactivées.**
+
 # Production quotidienne — Enigmatik (TikTok @enigmatik.1)
 
 Mode d'emploi suivi chaque jour par la tâche programmée. **Une vidéo par jour, publiée à 12 h 00 (heure de Paris)

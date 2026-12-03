@@ -1,3 +1,5 @@
+> **ARRÊT TOTAL demandé par l'utilisateur le 04/12/2026 à 00 h 32 : ne plus rien générer ni programmer pour Enigmatik (vidéos, carrousels, analyses). Tâches programmées désactivées.**
+
 # Carrousels photo TikTok Enigmatik — 2 par jour, ÉNIGMES, sans voix (aucun crédit ElevenLabs)
 
 Décidé le 03/12 : 2 carrousels par jour pour gagner des abonnés en attendant la monétisation.
