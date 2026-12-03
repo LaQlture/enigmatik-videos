@@ -1,0 +1,91 @@
+{
+ "type": "enquete_baton",
+ "voix_elevenlabs": {
+  "voice_id": "eaGBbHXreemvYFjnRcMw",
+  "nom": "Tomas",
+  "model_id": "eleven_v4"
+ },
+ "musique": false,
+ "volume_bruitages": 0.0,
+ "etiquette_hook": "DISPARU !",
+ "appel": {
+  "texte": "Un seul ment. Compare bien les trois témoignages, et écris son nom en commentaire !"
+ },
+ "date": "2026-12-04",
+ "decor": "hotel",
+ "titre": [
+  "L'ÉNIGME",
+  "DU PALACE"
+ ],
+ "accroche": "Une bague volée. Trois témoins. Un seul ment.",
+ "recit": [
+  {
+   "texte": "Paris, un palace. Entre 22 h et 23 h, une bague disparaît de la chambre 312.",
+   "plan": "lieu",
+   "ecran": "22 h – 23 h"
+  },
+  {
+   "texte": "Sa propriétaire trouve le coffre ouvert.",
+   "plan": "objet",
+   "etat": "vide",
+   "perso": "voyageuse",
+   "etiquette": "OUVERT !"
+  },
+  {
+   "texte": "La bague en diamant a disparu.",
+   "plan": "objet",
+   "etat": "disparu",
+   "perso": "voyageuse",
+   "entre": false,
+   "etiquette": "DISPARUE !"
+  },
+  {
+   "texte": "L'inspecteur réunit trois suspects. Il sait qu'un seul d'entre eux ment.",
+   "plan": "reunion",
+   "ecran": "Le hall"
+  },
+  {
+   "texte": "« Où étiez-vous entre 22 h et 23 h ? »",
+   "plan": "annonce",
+   "bulle": "Entre 22 h et 23 h ?"
+  },
+  {
+   "texte": "Puis il les interroge, un par un.",
+   "plan": "interroge"
+  }
+ ],
+ "suspects": [
+  {
+   "acc": "receptionniste",
+   "nom": "La réceptionniste",
+   "court": "N'a appelé personne",
+   "intro": "La réceptionniste :",
+   "dit": "Je n'ai téléphoné à personne ce soir. Mais à 22 h 30, j'ai vu la touriste monter l'escalier."
+  },
+  {
+   "acc": "serveur",
+   "nom": "Le serveur",
+   "court": "En cuisine, appel à 22 h 30",
+   "intro": "Le serveur :",
+   "dit": "À 22 h 30, j'étais en cuisine. Le téléphone a sonné : c'était la réceptionniste."
+  },
+  {
+   "acc": "touriste",
+   "nom": "La touriste",
+   "court": "Au bar de 22 h à 23 h",
+   "intro": "Et la touriste :",
+   "dit": "De 22 h à 23 h, j'étais au bar. Je n'ai pas quitté mon tabouret."
+  }
+ ],
+ "carnet": "L'inspecteur compare les témoignages. Ils ne peuvent pas tous dire vrai.",
+ "indices": [
+  "Vol entre 22 h et 23 h",
+  "Un seul suspect ment"
+ ],
+ "fin": "Alors, qui a volé la bague ? Abonne-toi pour la prochaine enquête !",
+ "question_fin": "Qui a volé la bague ?",
+ "reponse": "La réceptionniste. Un seul ment, alors on teste chaque cas. Si le serveur mentait, la réceptionniste et la touriste diraient vrai toutes les deux : mais l'une dit avoir vu la touriste monter l'escalier à 22 h 30, l'autre dit n'avoir pas quitté le bar → impossible. Si la touriste mentait, la réceptionniste (« je n'ai téléphoné à personne ») et le serveur (« c'était la réceptionniste au téléphone ») diraient vrai tous les deux → impossible. Seul cas possible : la réceptionniste ment. Elle a appelé la cuisine pour savoir où était le serveur, et elle accuse la touriste pour se couvrir.",
+ "legende": "Enquête n°6 🔍 Une bague disparaît dans un palace… Trois témoins, un seul ment, et il accuse quelqu'un d'autre. Qui ? 👇 Envoie-la à quelqu'un qui se croit malin 👀 #enquete #enigme #detective #mystere #fyp",
+ "place_coupable": 1,
+ "ecrite_a_l_avance": true
+}

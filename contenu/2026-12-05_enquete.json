@@ -1,0 +1,89 @@
+{
+ "type": "enquete_baton",
+ "voix_elevenlabs": {
+  "voice_id": "eaGBbHXreemvYFjnRcMw",
+  "nom": "Tomas",
+  "model_id": "eleven_v4"
+ },
+ "musique": false,
+ "volume_bruitages": 0.0,
+ "etiquette_hook": "DISPARU !",
+ "appel": {
+  "texte": "Un seul ment. Compare bien les trois témoignages, et écris son nom en commentaire !"
+ },
+ "date": "2026-12-05",
+ "decor": "boulangerie",
+ "titre": [
+  "L'ÉNIGME",
+  "DE LA BOULANGERIE"
+ ],
+ "accroche": "La caisse a disparu. La clochette, elle, ne ment pas.",
+ "recit": [
+  {
+   "texte": "6 h 40. La boulangerie ouvre ses portes.",
+   "plan": "lieu",
+   "ecran": "6 h 40"
+  },
+  {
+   "texte": "Au-dessus de la porte, une clochette sonne à chaque ouverture, pour entrer comme pour sortir.",
+   "plan": "document",
+   "titre": "La clochette",
+   "ligne": "1 ouverture = 1 sonnerie"
+  },
+  {
+   "texte": "Entre 6 h 40 et 6 h 50, elle ne sonne que deux fois.",
+   "plan": "titre",
+   "ecran": "2 sonneries"
+  },
+  {
+   "texte": "À 6 h 50, la patronne revient : la caisse a disparu.",
+   "plan": "objet",
+   "etat": "disparu",
+   "perso": "patronne",
+   "etiquette": "DISPARUE !"
+  },
+  {
+   "texte": "L'inspecteur réunit trois suspects. Un seul ment.",
+   "plan": "reunion",
+   "ecran": "Au fournil"
+  },
+  {
+   "texte": "Puis il les interroge, un par un.",
+   "plan": "interroge"
+  }
+ ],
+ "suspects": [
+  {
+   "acc": "boulanger",
+   "nom": "Le boulanger",
+   "court": "A entendu la cliente entrer",
+   "intro": "Le boulanger :",
+   "dit": "Au fournil. À 6 h 45, j'ai entendu la clochette : c'était la cliente qui entrait."
+  },
+  {
+   "acc": "livreur",
+   "nom": "Le livreur",
+   "court": "Entré à 6 h 42, sorti à 6 h 44",
+   "intro": "Le livreur :",
+   "dit": "Je suis entré à 6 h 42 pour poser la farine, et je suis ressorti à 6 h 44."
+  },
+  {
+   "acc": "cliente",
+   "nom": "La cliente",
+   "court": "Entrée à 6 h 45",
+   "intro": "Et la cliente :",
+   "dit": "Je suis entrée à 6 h 45, et je n'ai pas bougé : j'attends toujours mes croissants."
+  }
+ ],
+ "carnet": "L'inspecteur compte sur ses doigts. Quelqu'un ment.",
+ "indices": [
+  "2 sonneries entre 6 h 40 et 6 h 50",
+  "Un seul suspect ment"
+ ],
+ "fin": "Alors, qui a pris la caisse ? Abonne-toi pour la prochaine enquête !",
+ "question_fin": "Qui a pris la caisse ?",
+ "reponse": "Le livreur. S'il disait vrai, il y aurait eu 3 sonneries (son entrée à 6 h 42, sa sortie à 6 h 44, l'entrée de la cliente à 6 h 45) : or il n'y en a eu que 2. Et ce ne peut pas être la cliente ou le boulanger qui ment : ils racontent la même sonnerie de 6 h 45 (un seul menteur, deux témoignages d'accord). C'est donc le livreur qui ment : il n'est pas ressorti à 6 h 44, il était encore là quand la caisse a disparu.",
+ "legende": "Enquête n°7 🔍 La caisse d'une boulangerie disparaît en 10 minutes… La clochette a sonné 2 fois. Qui ment ? 👇 Envoie-la à quelqu'un qui se croit malin 👀 #enquete #enigme #detective #mystere #fyp",
+ "place_coupable": 2,
+ "ecrite_a_l_avance": true
+}

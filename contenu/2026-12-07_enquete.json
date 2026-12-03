@@ -1,0 +1,98 @@
+{
+ "type": "enquete_baton",
+ "voix_elevenlabs": {
+  "voice_id": "eaGBbHXreemvYFjnRcMw",
+  "nom": "Tomas",
+  "model_id": "eleven_v4"
+ },
+ "musique": false,
+ "volume_bruitages": 0.0,
+ "etiquette_hook": "DISPARU !",
+ "appel": {
+  "texte": "Écoute bien chaque alibi, et écris le nom du menteur en commentaire !"
+ },
+ "date": "2026-12-07",
+ "decor": "train",
+ "titre": [
+  "L'ÉNIGME",
+  "DU TRAIN DE NUIT"
+ ],
+ "accroche": "Un sac volé à l'aube. Un passager ment.",
+ "recit": [
+  {
+   "texte": "Le train de nuit Marseille-Paris file plein nord.",
+   "plan": "lieu",
+   "ecran": "Cap au nord"
+  },
+  {
+   "texte": "8 h 15 : le jour se lève. Une passagère se réveille.",
+   "plan": "objet",
+   "etat": "vide",
+   "perso": "patronne",
+   "etiquette": "VIDE !",
+   "ecran": "8 h 15"
+  },
+  {
+   "texte": "Son sac, posé à ses pieds, a disparu.",
+   "plan": "objet",
+   "etat": "disparu",
+   "perso": "patronne",
+   "entre": false,
+   "etiquette": "DISPARU !"
+  },
+  {
+   "texte": "Aucun arrêt depuis Lyon : le voleur est forcément à bord.",
+   "plan": "document",
+   "titre": "Horaires",
+   "ligne": "Prochain arrêt : Paris"
+  },
+  {
+   "texte": "L'inspecteur réunit trois suspects.",
+   "plan": "reunion",
+   "ecran": "Voiture 6"
+  },
+  {
+   "texte": "« Que faisiez-vous au lever du soleil ? »",
+   "plan": "annonce",
+   "bulle": "Et au lever du soleil ?"
+  },
+  {
+   "texte": "Puis il les interroge, un par un.",
+   "plan": "interroge"
+  }
+ ],
+ "suspects": [
+  {
+   "acc": "controleur",
+   "nom": "Le contrôleur",
+   "court": "Dans le couloir, côté gauche",
+   "intro": "Le contrôleur :",
+   "dit": "Dans le couloir, côté gauche. J'ai vu le jour se lever par les fenêtres d'en face."
+  },
+  {
+   "acc": "musicien",
+   "nom": "Le musicien",
+   "court": "Assis côté gauche",
+   "intro": "Le musicien :",
+   "dit": "Assis côté gauche, je regardais dehors. Le soleil levant m'a ébloui."
+  },
+  {
+   "acc": "voyageuse",
+   "nom": "La voyageuse",
+   "court": "Assise côté droit",
+   "intro": "Et la voyageuse :",
+   "dit": "Assise côté droit. Le soleil est entré dans ma fenêtre, j'ai baissé le store."
+  }
+ ],
+ "carnet": "L'inspecteur regarde par la fenêtre. Quelqu'un ment.",
+ "indices": [
+  "Le train roule vers le nord",
+  "Vol au lever du soleil"
+ ],
+ "fin": "Alors, qui a volé le sac ? Abonne-toi pour la prochaine enquête !",
+ "question_fin": "Qui a volé le sac ?",
+ "reponse": "Le musicien : le train roule vers le nord, donc le côté gauche regarde vers l'ouest. Le soleil se lève à l'est, côté droit : il ne pouvait pas être ébloui par le soleil levant. Le contrôleur, côté gauche, regardait les fenêtres d'en face (côté droit) : il dit vrai.",
+ "legende": "Enquête n°9 🔍 Un sac disparaît dans un train de nuit au lever du soleil… Un passager ment. Écris son nom 👇 Envoie-la à quelqu'un qui se croit malin 👀 #enquete #enigme #detective #mystere #fyp",
+ "place_coupable": 2,
+ "ecrite_a_l_avance": true
+}

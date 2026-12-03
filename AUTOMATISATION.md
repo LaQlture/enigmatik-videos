@@ -81,6 +81,20 @@ Exemples validés par l'utilisateur : `contenu/2026-11-28_enigmes.json` et `cont
 - Texte à faire lire : `python3 pipeline/enigme_audio.py contenu/<date>_enigmes.json --texte`
 
 ## 2B. ENQUÊTE → `contenu/<date>_enquete.json`
+**Enquête écrite à l'avance** : si `contenu/<date>_enquete.json` existe déjà (champ `ecrite_a_l_avance: true`,
+validée par l'utilisateur le 03/12 pour les enquêtes du 04 au 07/12), NE PAS la réécrire : contrôler seulement la
+longueur (`--texte`), puis passer à la voix (étape 3). Reprendre `place_coupable` et la réponse dans l'historique.
+
+**Niveau : TRÈS DIFFICILE (demande de l'utilisateur, 03/12 : « à la limite de l'impossible »).** Le modèle validé :
+- « Un seul ment » : aucun témoignage n'est faux pris seul ; on trouve le menteur en COMPARANT les témoignages
+  entre eux (si X mentait, Y et Z diraient vrai tous les deux… et ils se contredisent → impossible), ou en croisant
+  un fait du récit avec plusieurs témoignages (ex. : nombre de sonneries d'une clochette).
+- Le menteur ne doit jamais être disculpé par les témoignages vrais (sinon il ne peut pas être le voleur).
+- Idéalement le menteur accuse quelqu'un d'autre, ou un innocent a l'air louche : l'intuition doit se tromper.
+- INTERDIT : le récit énonce un fait et un suspect le contredit directement (brouillard / « j'admirais la vue »,
+  panne / « je lisais sous ma lampe ») : trop facile.
+- Vérifier en python que la solution est UNIQUE (tester chaque suspect comme menteur, comme dans
+  `contenu/2026-12-04_enquete.json` → champ `reponse`), et que le coupable avait l'occasion de voler.
 Exemple validé : `contenu/2026-11-29_enquete.json` (le musée). Style : personnages en couleur sur fond violet,
 **voix seule (pas de musique, pas de bruitages)**.
 

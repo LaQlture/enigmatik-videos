@@ -1,0 +1,95 @@
+{
+ "type": "enquete_baton",
+ "voix_elevenlabs": {
+  "voice_id": "eaGBbHXreemvYFjnRcMw",
+  "nom": "Tomas",
+  "model_id": "eleven_v4"
+ },
+ "musique": false,
+ "volume_bruitages": 0.0,
+ "etiquette_hook": "DISPARU !",
+ "appel": {
+  "texte": "Écoute bien chaque alibi, et écris le nom du menteur en commentaire !"
+ },
+ "date": "2026-12-06",
+ "decor": "musee",
+ "titre": [
+  "L'ÉNIGME",
+  "DU TABLEAU"
+ ],
+ "accroche": "Un tableau volé. Trois alibis. Un faux.",
+ "recit": [
+  {
+   "texte": "Lundi soir, 22 h. Le musée est fermé.",
+   "plan": "lieu",
+   "ecran": "Lundi, 22 h"
+  },
+  {
+   "texte": "L'alarme sonne : un petit tableau a disparu.",
+   "plan": "objet",
+   "etat": "disparu",
+   "entre": false,
+   "etiquette": "DISPARU !",
+   "ecran": "Le tableau"
+  },
+  {
+   "texte": "Pas d'effraction : le voleur a ouvert avec un badge d'employé.",
+   "plan": "document",
+   "titre": "Journal des badges",
+   "ligne": "Badge employé : 21 h 58"
+  },
+  {
+   "texte": "Trois employés étaient absents ce soir-là, et ils ont tous un badge.",
+   "plan": "titre",
+   "ecran": "3 absents, 3 badges"
+  },
+  {
+   "texte": "Mardi matin, l'inspecteur réunit trois employés.",
+   "plan": "reunion",
+   "ecran": "Mardi matin"
+  },
+  {
+   "texte": "« Où étiez-vous hier soir ? »",
+   "plan": "annonce",
+   "bulle": "Où étiez-vous hier soir ?"
+  },
+  {
+   "texte": "Chacun a une preuve. Il les interroge, un par un.",
+   "plan": "interroge"
+  }
+ ],
+ "suspects": [
+  {
+   "acc": "menage",
+   "nom": "La femme de ménage",
+   "court": "Au théâtre, billet à l'appui",
+   "intro": "La femme de ménage :",
+   "dit": "J'étais au théâtre. Regardez, j'ai gardé mon billet : lundi 31 novembre, 20 h 30."
+  },
+  {
+   "acc": "gardien",
+   "nom": "Le gardien",
+   "court": "Anniversaire de sa fille",
+   "intro": "Le gardien :",
+   "dit": "Au restaurant avec ma fille. On fêtait son anniversaire : elle est née un 29 février !"
+  },
+  {
+   "acc": "guide",
+   "nom": "Le guide",
+   "court": "Au cinéma",
+   "intro": "Et le guide :",
+   "dit": "Au cinéma, à la séance de 21 h 30. Le ticket est encore dans ma poche."
+  }
+ ],
+ "carnet": "L'inspecteur relit ses notes. Une preuve est fausse.",
+ "indices": [
+  "Vol lundi soir, vers 22 h",
+  "Une seule preuve est fausse"
+ ],
+ "fin": "Alors, qui a volé le tableau ? Abonne-toi pour la prochaine enquête !",
+ "question_fin": "Qui a volé le tableau ?",
+ "reponse": "La femme de ménage : son billet est daté du 31 novembre, une date qui n'existe pas (novembre n'a que 30 jours). C'est un faux. Le 29 février existe (années bissextiles) : le gardien dit vrai.",
+ "legende": "Enquête n°8 🔍 Un tableau disparaît la nuit dans un musée… Trois preuves, une seule est fausse. Écris le nom du menteur 👇 Envoie-la à quelqu'un qui se croit malin 👀 #enquete #enigme #detective #mystere #fyp",
+ "place_coupable": 1,
+ "ecrite_a_l_avance": true
+}
