@@ -230,6 +230,8 @@ Lien public **épinglé au commit** : `https://raw.githubusercontent.com/LaQltur
 → vérifier `curl -sIL -o /dev/null -w "%{http_code}"` = 200.
 
 ## 7. Programmer sur Buffer
+**Attention :** sur enigmatik.1, Buffer contient aussi les CARROUSELS photo de 8 h (posts « rappel » avec des images,
+voir CARROUSELS.md). Ils ne comptent pas : seule une VIDÉO prévue à 12 h veut dire que la vidéo du jour est déjà programmée.
 **Short déjà publié ?** Si le JSON du jour contient `"youtube_publie"`, la vidéo est DÉJÀ sur YouTube : programmer
 seulement TikTok, ne PAS créer de post YouTube (ni le « réparer » s'il manque dans Buffer pour ce jour).
 `create_post` : `channelId` d'enigmatik.1, `mode: customScheduled`, `dueAt: <date>T12:00:00+01:00` (+02:00 l'été),

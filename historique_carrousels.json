@@ -1,0 +1,4 @@
+[
+ {"date": "2026-12-04", "numero": 1, "decor": "bateau", "objet": "trophée de régate", "suspects": ["marin", "capitaine", "chef"], "coupable": "le capitaine", "place_coupable": 2, "type": "un seul ment (contradictions croisées)"},
+ {"date": "2026-12-04", "numero": 2, "decor": "train", "objet": "portefeuille", "suspects": ["controleur", "musicien", "voyageuse"], "coupable": "la voyageuse", "place_coupable": 3, "type": "un seul ment (la « dormeuse » faisait semblant)"}
+]
