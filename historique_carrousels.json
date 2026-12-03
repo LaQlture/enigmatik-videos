@@ -1,6 +1,6 @@
 [
  {
-  "date": "2026-12-04",
+  "date": "2026-12-03",
   "numero": 1,
   "type": "enigmes",
   "enigmes": [
@@ -22,7 +22,7 @@
   ]
  },
  {
-  "date": "2026-12-04",
+  "date": "2026-12-03",
   "numero": 2,
   "type": "enigmes",
   "enigmes": [
@@ -40,6 +40,50 @@
     "categorie": "suite",
     "cle": "produit des chiffres 77 49 36 18",
     "reponse": "8"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-04",
+  "numero": 3,
+  "type": "enigmes",
+  "enigmes": [
+   {
+    "categorie": "allumettes",
+    "cle": "6-6+1=9 -> 8-6+1=3",
+    "reponse": "8-6+1=3"
+   },
+   {
+    "categorie": "piege",
+    "cle": "3 comprimes un toutes les 30 minutes combien de temps",
+    "reponse": "1 heure"
+   },
+   {
+    "categorie": "suite",
+    "cle": "carres ecrits a l envers 1 4 9 61 52 63",
+    "reponse": "94"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-04",
+  "numero": 4,
+  "type": "enigmes",
+  "enigmes": [
+   {
+    "categorie": "allumettes",
+    "cle": "4+4-6=8 -> 4+4-8=0",
+    "reponse": "4+4-8=0"
+   },
+   {
+    "categorie": "logique",
+    "cle": "avant-hier etait le lendemain de lundi quel jour",
+    "reponse": "jeudi"
+   },
+   {
+    "categorie": "suite",
+    "cle": "parking a l envers 16 06 68 88 ? 98",
+    "reponse": "87"
    }
   ]
  }

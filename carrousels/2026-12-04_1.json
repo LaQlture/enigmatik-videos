@@ -1,57 +1,59 @@
 {
  "type": "enigmes",
  "date": "2026-12-04",
- "numero": 1,
- "serie": "ÉNIGMES N°1",
+ "numero": 3,
+ "serie": "ÉNIGMES N°3",
  "score": "COMBIEN SUR 3 ?",
- "accroche": "3 énigmes, de plus en plus dures. Tu tiens jusqu'à la dernière ?",
+ "accroche": "La première, tu l'as en 10 secondes. La dernière… bonne chance.",
  "enigmes": [
   {
    "categorie": "Allumettes",
-   "question": "Déplace UNE seule allumette pour que l'égalité soit juste.",
+   "question": "Déplace UNE seule allumette pour que le calcul soit juste.",
    "visuel": {
     "type": "allumettes",
-    "expr": "5+7=2",
-    "solution": "9-7=2",
+    "expr": "6-6+1=9",
+    "solution": "8-6+1=3",
     "deplacee": [
      0,
      "b"
     ]
    },
-   "reponse": "9 − 7 = 2",
-   "explication": "On prend la barre verticale du « + » (qui devient « − ») et on la pose sur le 5, qui devient un 9."
+   "reponse": "8 − 6 + 1 = 3",
+   "explication": "On retire l'allumette en haut à gauche du 9 (il devient 3) et on la pose sur le premier 6 (il devient 8)."
   },
   {
-   "categorie": "Logique",
-   "question": "Un nénuphar double de taille chaque jour. Il couvre tout l'étang en 48 jours. En combien de jours en couvre-t-il la moitié ?",
-   "reponse": "47 jours",
-   "explication": "Il double chaque jour : la veille du 48e jour, il couvrait exactement la moitié. Le piège, c'est de répondre 24."
+   "categorie": "Piège",
+   "question": "Ton médecin te donne 3 comprimés : un toutes les 30 minutes. Combien de temps vont-ils durer ?",
+   "reponse": "1 heure",
+   "explication": "Le 1er tout de suite, le 2e à 30 minutes, le 3e à 1 heure. Le piège, c'est de répondre 1 h 30."
   },
   {
    "categorie": "Suite",
-   "question": "Quelle est la ligne suivante ?",
+   "question": "Quel nombre remplace le « ? »",
    "visuel": {
     "type": "suite",
     "termes": [
-     "1",
-     "11",
-     "21",
-     "1211",
-     "111221",
+     1,
+     4,
+     9,
+     61,
+     52,
+     63,
      "?"
     ],
     "solution": [
-     "1",
-     "11",
-     "21",
-     "1211",
-     "111221",
-     "312211"
+     1,
+     4,
+     9,
+     61,
+     52,
+     63,
+     94
     ]
    },
-   "reponse": "312211",
-   "explication": "Chaque ligne décrit la précédente à voix haute : 111221 = « trois 1, deux 2, un 1 » → 3 1 2 2 1 1."
+   "reponse": "94",
+   "explication": "Ce sont les carrés (1, 4, 9, 16, 25, 36, 49) écrits à l'envers : 16 → 61, 25 → 52, 36 → 63, 49 → 94."
   }
  ],
- "legende": "Énigmes n°1 🧠 3 énigmes, de plus en plus dures… La dernière va te rendre fou. Ton score en commentaire 👇 #enigme #cassetete #logique #defi #fyp"
+ "legende": "Énigmes n°3 🧠 La première en 10 secondes… la dernière, bonne chance. Ton score en commentaire 👇 #enigme #cassetete #logique #defi #fyp"
 }

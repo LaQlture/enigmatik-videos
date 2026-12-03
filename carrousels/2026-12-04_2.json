@@ -1,55 +1,57 @@
 {
  "type": "enigmes",
  "date": "2026-12-04",
- "numero": 2,
- "serie": "ÉNIGMES N°2",
+ "numero": 4,
+ "serie": "ÉNIGMES N°4",
  "score": "COMBIEN SUR 3 ?",
- "accroche": "Seuls les esprits très logiques font 3 sur 3. Tu en fais partie ?",
+ "accroche": "3 énigmes. La dernière cache une astuce. Tu la vois ?",
  "enigmes": [
   {
    "categorie": "Allumettes",
    "question": "Déplace UNE seule allumette pour que le calcul soit juste.",
    "visuel": {
     "type": "allumettes",
-    "expr": "8+3-4=0",
-    "solution": "9+3-4=8",
+    "expr": "4+4-6=8",
+    "solution": "4+4-8=0",
     "deplacee": [
-     6,
-     "g"
+     4,
+     "b"
     ]
    },
-   "reponse": "9 + 3 − 4 = 8",
-   "explication": "On retire une allumette du 8 (il devient 9) et on la pose au milieu du 0 (il devient 8)."
+   "reponse": "4 + 4 − 8 = 0",
+   "explication": "On retire l'allumette du milieu du 8 (il devient 0) et on la pose sur le 6 (il devient 8)."
   },
   {
    "categorie": "Logique",
-   "question": "Un homme montre un portrait et dit : « Je n'ai ni frère ni sœur, mais le père de cet homme est le fils de mon père. » Qui est sur le portrait ?",
-   "reponse": "Son fils",
-   "explication": "Sans frère ni sœur, « le fils de mon père », c'est lui-même. Donc le père de l'homme du portrait, c'est lui : c'est son fils."
+   "question": "Avant-hier, c'était le lendemain de lundi. Quel jour sommes-nous ?",
+   "reponse": "Jeudi",
+   "explication": "Le lendemain de lundi, c'est mardi. Si avant-hier était mardi, aujourd'hui, c'est jeudi."
   },
   {
-   "categorie": "Suite",
-   "question": "Quel nombre vient ensuite ?",
+   "categorie": "Parking",
+   "question": "Ce sont les numéros des places d'un parking. Quel numéro est caché sous la voiture ?",
    "visuel": {
     "type": "suite",
     "termes": [
-     77,
-     49,
-     36,
-     18,
-     "?"
+     "16",
+     "06",
+     "68",
+     "88",
+     "?",
+     "98"
     ],
     "solution": [
-     77,
-     49,
-     36,
-     18,
-     8
+     "16",
+     "06",
+     "68",
+     "88",
+     "L8",
+     "98"
     ]
    },
-   "reponse": "8",
-   "explication": "On multiplie les chiffres du nombre précédent : 7×7 = 49, 4×9 = 36, 3×6 = 18, 1×8 = 8."
+   "reponse": "87",
+   "explication": "Retourne l'image : les places se lisent 86, 87, 88, 89, 90, 91. La place cachée est la 87 (« L8 » vue d'ici)."
   }
  ],
- "legende": "Énigmes n°2 🧠 Seuls les esprits très logiques font 3/3… Et toi ? Ton score en commentaire 👇 #enigme #cassetete #logique #defi #fyp"
+ "legende": "Énigmes n°4 🧠 La dernière cache une astuce… Tu la vois ? Ton score en commentaire 👇 #enigme #cassetete #logique #defi #fyp"
 }

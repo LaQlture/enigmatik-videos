@@ -1,0 +1,56 @@
+{
+ "type": "enigmes",
+ "date": "2026-12-03",
+ "numero": 2,
+ "serie": "ÉNIGMES N°2",
+ "score": "COMBIEN SUR 3 ?",
+ "accroche": "Seuls les esprits très logiques font 3 sur 3. Tu en fais partie ?",
+ "enigmes": [
+  {
+   "categorie": "Allumettes",
+   "question": "Déplace UNE seule allumette pour que le calcul soit juste.",
+   "visuel": {
+    "type": "allumettes",
+    "expr": "8+3-4=0",
+    "solution": "9+3-4=8",
+    "deplacee": [
+     6,
+     "g"
+    ]
+   },
+   "reponse": "9 + 3 − 4 = 8",
+   "explication": "On retire une allumette du 8 (il devient 9) et on la pose au milieu du 0 (il devient 8)."
+  },
+  {
+   "categorie": "Logique",
+   "question": "Un homme montre un portrait et dit : « Je n'ai ni frère ni sœur, mais le père de cet homme est le fils de mon père. » Qui est sur le portrait ?",
+   "reponse": "Son fils",
+   "explication": "Sans frère ni sœur, « le fils de mon père », c'est lui-même. Donc le père de l'homme du portrait, c'est lui : c'est son fils."
+  },
+  {
+   "categorie": "Suite",
+   "question": "Quel nombre vient ensuite ?",
+   "visuel": {
+    "type": "suite",
+    "termes": [
+     77,
+     49,
+     36,
+     18,
+     "?"
+    ],
+    "solution": [
+     77,
+     49,
+     36,
+     18,
+     8
+    ]
+   },
+   "reponse": "8",
+   "explication": "On multiplie les chiffres du nombre précédent : 7×7 = 49, 4×9 = 36, 3×6 = 18, 1×8 = 8."
+  }
+ ],
+ "legende": "Énigmes n°2 🧠 Seuls les esprits très logiques font 3/3… Et toi ? Ton score en commentaire 👇 #enigme #cassetete #logique #defi #fyp",
+ "publie": "envoyé à l'utilisateur le 03/12 vers 17 h 55 pour publication immédiate"
+}
