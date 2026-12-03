@@ -87,5 +87,23 @@
  "reponse": "La réceptionniste. Un seul ment, alors on teste chaque cas. Si le serveur mentait, la réceptionniste et la touriste diraient vrai toutes les deux : mais l'une dit avoir vu la touriste monter l'escalier à 22 h 30, l'autre dit n'avoir pas quitté le bar → impossible. Si la touriste mentait, la réceptionniste (« je n'ai téléphoné à personne ») et le serveur (« c'était la réceptionniste au téléphone ») diraient vrai tous les deux → impossible. Seul cas possible : la réceptionniste ment. Elle a appelé la cuisine pour savoir où était le serveur, et elle accuse la touriste pour se couvrir.",
  "legende": "Enquête n°6 🔍 Une bague disparaît dans un palace… Trois témoins, un seul ment, et il accuse quelqu'un d'autre. Qui ? 👇 Envoie-la à quelqu'un qui se croit malin 👀 #enquete #enigme #detective #mystere #fyp",
  "place_coupable": 1,
- "ecrite_a_l_avance": true
+ "ecrite_a_l_avance": true,
+ "frise_titre": "22 h 30 : qui dit quoi ?",
+ "frise": [
+  {
+   "heure": "22 h 30",
+   "qui": 0,
+   "texte": "Réceptionniste : « Je n'ai appelé personne. J'ai vu la touriste dans l'escalier. »"
+  },
+  {
+   "heure": "22 h 30",
+   "qui": 1,
+   "texte": "Serveur : « En cuisine. La réceptionniste m'a appelé. »"
+  },
+  {
+   "heure": "22 h – 23 h",
+   "qui": 2,
+   "texte": "Touriste : « Au bar, sans bouger de mon tabouret. »"
+  }
+ ]
 }

@@ -85,5 +85,28 @@
  "reponse": "Le livreur. S'il disait vrai, il y aurait eu 3 sonneries (son entrée à 6 h 42, sa sortie à 6 h 44, l'entrée de la cliente à 6 h 45) : or il n'y en a eu que 2. Et ce ne peut pas être la cliente ou le boulanger qui ment : ils racontent la même sonnerie de 6 h 45 (un seul menteur, deux témoignages d'accord). C'est donc le livreur qui ment : il n'est pas ressorti à 6 h 44, il était encore là quand la caisse a disparu.",
  "legende": "Enquête n°7 🔍 La caisse d'une boulangerie disparaît en 10 minutes… La clochette a sonné 2 fois. Qui ment ? 👇 Envoie-la à quelqu'un qui se croit malin 👀 #enquete #enigme #detective #mystere #fyp",
  "place_coupable": 2,
- "ecrite_a_l_avance": true
+ "ecrite_a_l_avance": true,
+ "frise_titre": "2 sonneries entre 6 h 40 et 6 h 50",
+ "frise": [
+  {
+   "heure": "6 h 42",
+   "qui": 1,
+   "texte": "Livreur : « J'entre. »"
+  },
+  {
+   "heure": "6 h 44",
+   "qui": 1,
+   "texte": "Livreur : « Je ressors. »"
+  },
+  {
+   "heure": "6 h 45",
+   "qui": 2,
+   "texte": "Cliente : « J'entre, et je ne bouge plus. »"
+  },
+  {
+   "heure": "6 h 45",
+   "qui": 0,
+   "texte": "Boulanger : « La clochette : c'est la cliente. »"
+  }
+ ]
 }
