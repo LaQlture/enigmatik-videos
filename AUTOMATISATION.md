@@ -89,6 +89,12 @@ Exemple validé : `contenu/2026-11-29_enquete.json` (le musée). Style : personn
   dans le récit avant les interrogatoires** (heure, météo, coupure, porte fermée, info que personne ne pouvait
   connaître…). Les deux autres alibis sont cohérents. Pas d'ambiguïté possible : relire en se demandant
   « un spectateur malin pourrait-il accuser quelqu'un d'autre ? ».
+- **Place du coupable tirée au sort** (03/12 : le coupable était le 3e suspect dans 4 enquêtes sur 5, ça se devine) :
+  `python3 -c "import random; print(random.choice([p for p in (1, 2, 3) if p != DERNIERE]))"` avec DERNIERE =
+  `place_coupable` de la dernière entrée de `historique_enquetes.json`. Ranger les suspects pour que le coupable soit à
+  cette place, et noter `place_coupable` dans l'historique. Le coupable ne doit se distinguer en RIEN des autres
+  (même longueur de réplique, même ton) : seul l'indice le trahit.
+- Les couleurs des personnages sont données automatiquement par leur place (bleu, vert, corail), jamais par leur rôle.
 - **Ne jamais donner la solution** dans la vidéo (réponse en commentaire). Les spectateurs écrivent le **nom** du
   suspect en commentaire (pas de lettres A/B/C). L'utilisateur ajoute lui-même un sondage dans les commentaires :
   le résumé final lui donne la question et les 3 noms à mettre dans le sondage.
@@ -182,7 +188,8 @@ python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --images   # enqu�
 
 ## 5. Historique (anti-doublons)
 - Quiz : `python3 pipeline/doublons.py contenu/<date>_enigmes.json --ajouter`
-- Enquête : ajouter une entrée à `historique_enquetes.json` (date, titre, decor, objet, suspects, coupable, astuce).
+- Enquête : ajouter une entrée à `historique_enquetes.json` (date, titre, decor, objet, suspects, coupable,
+  place_coupable, astuce).
 
 ## 6. Mettre en ligne
 ```bash

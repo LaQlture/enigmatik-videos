@@ -33,8 +33,15 @@ MIN_DUR = 62.0                                  # monétisation TikTok : plus d'
 PILL = {"gardien": (92, 200, 250), "menage": (97, 219, 168), "guide": (255, 140, 115)}
 
 
+# Couleurs des 3 suspects : données par leur PLACE (1er, 2e, 3e), jamais par leur rôle, pour que la couleur
+# ne trahisse jamais le coupable (03/12 : le marin était le seul suspect coloré… et c'était lui).
+PALETTE_SUSPECTS = [(0.36, 0.78, 0.98), (0.38, 0.86, 0.66), (1.0, 0.55, 0.45)]   # bleu, vert, corail
+COULEUR_VIDEO = {}
+
+
 def pill(acc):
     """Couleur de l'étiquette d'un personnage (sa couleur, éclaircie si trop sombre)."""
+    if acc in COULEUR_VIDEO: return tuple(int(v * 255) for v in COULEUR_VIDEO[acc])
     if acc in PILL: return PILL[acc]
     c = D.COULEUR_ETIQUETTE.get(acc, (230, 220, 255))
     return c if sum(c) > 360 else tuple(min(255, v + 110) for v in c)
@@ -98,6 +105,9 @@ class EnqueteBaton:
     def __init__(self, c, base):
         self.c, self.base = c, base; self.apercu = not c.get("audio")
         self.sus = c["suspects"]; self.decor = c.get("decor", "musee")
+        assert len({s["acc"] for s in self.sus}) == len(self.sus), "deux suspects ont le même personnage"
+        for k, s in enumerate(self.sus):                     # même palette pour tous : la couleur ne désigne personne
+            B.TEINTE[s["acc"]] = PALETTE_SUSPECTS[k % 3]; COULEUR_VIDEO[s["acc"]] = PALETTE_SUSPECTS[k % 3]
         assert self.decor in D.DECORS, f"décor inconnu : {self.decor} (choix : {D.DECORS})"
         for r in c["recit"]: assert r["plan"] in PLANS, f"plan inconnu : {r['plan']} (choix : {PLANS})"
         for s_ in self.sus: assert s_["acc"] in B.TEINTE, f"personnage inconnu : {s_['acc']}"
