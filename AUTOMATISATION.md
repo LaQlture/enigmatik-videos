@@ -37,7 +37,7 @@ tombe avant 9 h 30 un jour donné, ce jour-là ne compte pas). `moyenne = reste 
   recharge, et proposer de passer au forfait ElevenLabs « Creator » (l'utilisateur décide), puis s'arrêter.
 - Dans le résumé de chaque jour, indiquer `reste` et le nombre d'enquêtes encore possibles (`reste ÷ 950`) avant la
   recharge ; si ce nombre est inférieur à `jours`, prévenir l'utilisateur dès maintenant (le compte ElevenLabs est
-  aussi utilisé par Revers, qui consomme ~2 700 crédits par épisode).
+  aussi utilisé par Revers, qui consomme ~1 200 crédits par épisode).
 
 ## 2A. QUIZ → `contenu/<date>_enigmes.json`
 Exemples validés par l'utilisateur : `contenu/2026-11-28_enigmes.json` et `contenu/2026-11-30_enigmes.json`.
