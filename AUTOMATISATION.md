@@ -81,6 +81,18 @@ Exemples validés par l'utilisateur : `contenu/2026-11-28_enigmes.json` et `cont
 - Texte à faire lire : `python3 pipeline/enigme_audio.py contenu/<date>_enigmes.json --texte`
 
 ## 2B. ENQUÊTE → `contenu/<date>_enquete.json`
+**DA depuis le 04/12 : « stickman articulé »** (validée par l'utilisateur le 03/12), rendue par `pipeline/enquete_stick.py`
+(même JSON, même texte lu, même découpage de voix que l'ancienne DA ; ne plus utiliser `enquete_baton.py`). Le montage fait
+tout seul : tampon « DISPARU » + phrase choc sur la 1re image, inspecteur (liseré doré) au début et à la fin, sous-titres
+mot à mot calés sur la voix, actions des suspects, frise « Reprenons », fin qui boucle sur la 1re image, bruits très
+discrets (pas, tampon, clochette). Champs en plus, à remplir :
+- `"frise"` (fortement conseillé) : les déclarations à comparer, SANS la réponse, dans l'ordre de l'heure :
+  `[{"heure": "6 h 42", "qui": 1, "texte": "Livreur : « J'entre. »"}, …]` (`qui` = place du suspect, 0, 1 ou 2), ≤ 5 lignes
+  courtes ; `"frise_titre"` : une ligne neutre (« 22 h 30 : qui dit quoi ? »). Sans frise, les 3 alibis en bref (`court`).
+- `"action"` (facultatif, par suspect) : ce qu'il fait pendant son témoignage, cohérent avec son alibi :
+  `comptoir`, `plateau`, `tabouret`, `petrit`, `sac`, `montre`, `telephone` (sinon choisi selon son rôle).
+Contrôle visuel : la 1re image (`plan_000_premiere_image.jpg`), un interrogatoire, la frise et la fin.
+
 **Enquête écrite à l'avance** : si `contenu/<date>_enquete.json` existe déjà (champ `ecrite_a_l_avance: true`,
 validée par l'utilisateur le 03/12 pour les enquêtes du 04 au 07/12), NE PAS la réécrire : contrôler seulement la
 longueur (`--texte`), puis passer à la voix (étape 3). Reprendre `place_coupable` et la réponse dans l'historique.
@@ -128,7 +140,7 @@ Exemple validé : `contenu/2026-11-29_enquete.json` (le musée). Style : personn
 - Texte lu total (accroche + récit + appel + intros + répliques + carnet + fin) :
   **800 à 920 caractères MAXIMUM** (budget de crédits ; ≈ 60-65 s de vidéo). Récit : **6 à 8 phrases courtes**,
   une par plan ; répliques des suspects ≤ 110 caractères. Mesurer avec
-  `python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --texte | python3 -c "import sys; print(len(sys.stdin.read()))"`.
+  `python3 pipeline/enquete_stick.py contenu/<date>_enquete.json --texte | python3 -c "import sys; print(len(sys.stdin.read()))"`.
 - **Chiffres** : dès qu'une phrase contient des chiffres (heures…), ajouter `tts` avec les nombres en toutes lettres
   (« vingt-trois heures trente-huit »). Le `texte` affiché garde « 23 h 38 ».
 
@@ -174,7 +186,7 @@ Plans possibles (`plan`) :
   `interroge` (étiquettes des noms).
 L'ouverture (objet disparu + accroche), l'écran d'appel (les 3 suspects), les interrogatoires, l'écran « Les indices »
 et l'écran final (allongé tout seul, sans voix, pour atteindre 62 s) sont automatiques. Les indices ne doivent pas donner
-la réponse directement. Texte à faire lire : `python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --texte`
+la réponse directement. Texte à faire lire : `python3 pipeline/enquete_stick.py contenu/<date>_enquete.json --texte`
 
 ## 3. La voix (ElevenLabs, une seule prise)
 1. `creative_generate_speech` : `prompt` = le texte à faire lire (exactement), `model_id: eleven_v4`,
@@ -189,8 +201,8 @@ la réponse directement. Texte à faire lire : `python3 pipeline/enquete_baton.p
 ## 4. Fabriquer et contrôler
 ```bash
 python3 pipeline/make.py contenu/<date>_enigmes.json            # quiz
-python3 pipeline/enquete_baton.py contenu/<date>_enquete.json   # enquête
-python3 pipeline/enquete_baton.py contenu/<date>_enquete.json --images   # enquête : 1 image par plan dans /tmp/enigmatik/<date>_enquete/
+python3 pipeline/enquete_stick.py contenu/<date>_enquete.json   # enquête (DA stickman articulé, depuis le 04/12)
+python3 pipeline/enquete_stick.py contenu/<date>_enquete.json --images   # enquête : 1 image par plan dans /tmp/enigmatik/<date>_enquete_stick/
 ```
 - Quiz : ouvrir `verif.jpg` (chemin affiché) avec Read (1re vignette = première image de la vidéo). Enquête : ouvrir 4 ou 5 images de plans avec Read.
   Vérifier : texte lisible, rien ne déborde, bonnes étiquettes, pas de faute.
