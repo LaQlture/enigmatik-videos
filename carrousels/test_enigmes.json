@@ -1,0 +1,55 @@
+{
+ "type": "enigmes",
+ "date": "2026-12-04",
+ "serie": "ÉNIGMES N°1",
+ "accroche": "3 énigmes. Aucune n'est facile. Tu tiens jusqu'au bout ?",
+ "enigmes": [
+  {
+   "categorie": "Allumettes",
+   "question": "Déplace UNE seule allumette pour que l'égalité soit juste.",
+   "visuel": {
+    "type": "allumettes",
+    "expr": "5+7=2",
+    "solution": "9-7=2",
+    "deplacee": [
+     0,
+     "b"
+    ]
+   },
+   "reponse": "9 − 7 = 2",
+   "explication": "On prend la barre verticale du « + » (qui devient « − ») et on la pose sur le 5, qui devient un 9."
+  },
+  {
+   "categorie": "Logique",
+   "question": "Un nénuphar double de taille chaque jour. Il couvre tout l'étang en 48 jours. En combien de jours en couvre-t-il la moitié ?",
+   "reponse": "47 jours",
+   "explication": "Il double chaque jour : la veille du 48e jour, il couvrait exactement la moitié. Le piège, c'est de répondre 24."
+  },
+  {
+   "categorie": "Suite",
+   "question": "Quel nombre vient ensuite ?",
+   "visuel": {
+    "type": "suite",
+    "termes": [
+     2,
+     3,
+     5,
+     9,
+     17,
+     "?"
+    ],
+    "solution": [
+     2,
+     3,
+     5,
+     9,
+     17,
+     33
+    ]
+   },
+   "reponse": "33",
+   "explication": "Chaque nombre est le double du précédent moins 1 : 2×2−1 = 3, 3×2−1 = 5… 17×2−1 = 33."
+  }
+ ],
+ "legende": "Énigmes n°1 🧠 3 énigmes, aucune n'est facile… Ton score en commentaire 👇 Envoie-les à quelqu'un qui se croit malin 👀 #enigme #cassetete #logique #quiz #fyp"
+}

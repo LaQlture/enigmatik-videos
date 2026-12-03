@@ -112,9 +112,103 @@ class Carrousel:
         return out
 
 
+# =========================================================== carrousel « énigmes » (03/12 : les enquêtes restent en vidéo)
+SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc",
+       "8": "abcdefg", "9": "abcdfg"}
+COUL_K = [(0.30, 0.82, 1.0), (0.36, 0.95, 0.62), (1.0, 0.36, 0.42)]
+
+
+def allumette(cr, x0, y0, x1, y1, col=(0.93, 0.86, 0.70), tete=ROUGE, a=1.0):
+    cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_source_rgba(*col, a); cr.set_line_width(13)
+    cr.move_to(x0, y0); cr.line_to(x1, y1); cr.stroke()
+    cr.set_source_rgba(*tete, a); cr.arc(x1, y1, 10, 0, 2 * math.pi); cr.fill()
+
+
+def allumettes(cr, expr, cx, cy, surligne=None, col_s=GOLD):
+    """Équation en allumettes (chiffres 7 segments, + - =). surligne = (indice du caractère, segment) en doré."""
+    w, h, g = 86, 150, 34; larg = {"+": 90, "-": 90, "=": 90}
+    total = sum(larg.get(ch, w) + g for ch in expr) - g; x = cx - total / 2; top = cy - h / 2
+    for i, ch in enumerate(expr):
+        col = lambda sg: col_s if surligne and surligne[0] == i and surligne[1] == sg else (0.93, 0.86, 0.70)
+        if ch in SEG:
+            P = {"a": (x + 8, top, x + w - 8, top), "g": (x + 8, top + h / 2, x + w - 8, top + h / 2), "d": (x + 8, top + h, x + w - 8, top + h),
+                 "f": (x, top + 8, x, top + h / 2 - 8), "b": (x + w, top + 8, x + w, top + h / 2 - 8),
+                 "e": (x, top + h / 2 + 8, x, top + h - 8), "c": (x + w, top + h / 2 + 8, x + w, top + h - 8)}
+            for sg in SEG[ch]: allumette(cr, *P[sg], col=col(sg))
+            x += w + g
+        else:
+            m = top + h / 2
+            if ch in "+-": allumette(cr, x + 10, m, x + 80, m, col=col("h"))
+            if ch == "+": allumette(cr, x + 45, m - 35, x + 45, m + 35, col=col("v"))
+            if ch == "=": allumette(cr, x + 10, m - 18, x + 80, m - 18, col=col("h")); allumette(cr, x + 10, m + 18, x + 80, m + 18, col=col("h2"))
+            x += larg[ch] + g
+
+
+def suite(ui, termes, cy):
+    n = len(termes); w = min(150, (SAFE_X1 - SAFE_X0 - (n - 1) * 16) / n); x = SAFE_X0
+    for t in termes:
+        q = str(t) == "?"; col = GOLD if q else WHITE
+        ui.d.rounded_rectangle((x, cy - w / 2, x + w, cy + w / 2), radius=14, outline=tuple(int(v * 255) for v in col) + (255,), width=4,
+                               fill=(40, 34, 18, 255) if q else (18, 18, 22, 255))
+        ui.txt(str(t), x + w / 2, cy, int(w * 0.42), col, 1.0, anchor="mm"); x += w + 16
+
+
+class CarrouselEnigmes:
+    def __init__(self, c): self.c = c; self.n = 2 + 2 * len(c["enigmes"])
+
+    def visuel(self, cr, ui, e, cy, reponse=False):
+        v = e.get("visuel") or {}
+        if v.get("type") == "allumettes":
+            if reponse: allumettes(cr, v["solution"], 540, cy, tuple(v.get("deplacee", [None, None])))
+            else: allumettes(cr, v["expr"], 540, cy)
+        elif v.get("type") == "suite":
+            suite(ui, v["solution"] if reponse else v["termes"], cy)
+        else:                                                          # l'inspecteur qui réfléchit
+            projecteur(cr, 470, GOLD, 0.5, 200, T); inspecteur(cr, 470, 1, T, 1.0, geste=0.0)
+            if not reponse: ui.txt("?", 650, GROUND - 430, 130, GOLD, 1.0, anchor="mm")
+
+    def slides(self):
+        c = self.c; out = []; N = self.n
+
+        def couverture(cr, ui):
+            projecteur(cr, 560, GOLD, 0.8, 300, T); inspecteur(cr, 560, -1, T, 1.0)
+            ui.txt("?", 360, GROUND - 560, 260, GOLD, 1.0, anchor="mm")
+            ui.txt(c.get("serie", "ÉNIGMES"), SAFE_X0, 285, 26, GRIS)
+            y = 370
+            for k, phr in enumerate([p for p in re.split(r"(?<=[.!?])\s+", c["accroche"]) if p][:3]):
+                y = ui.karaoke(phr, SAFE_X0, y, 64 if k == 0 else 46, SAFE_X1 - SAFE_X0, 1.0, on=WHITE if k == 0 else (1.0, 0.86, 0.5)) + 10
+            ui.pastille("GLISSE POUR COMMENCER  →", SAFE_X0, GROUND + 95, GOLD, 1.0, 34)
+        out.append(couverture)
+        for k, e in enumerate(c["enigmes"]):
+            col = COUL_K[k % 3]; nb = len(c["enigmes"])
+
+            def enigme(cr, ui, k=k, e=e, col=col, nb=nb):
+                pagination(ui, 2 + 2 * k, N); ui.txt(f"ÉNIGME {k + 1}/{nb}", SAFE_X0, 300, 26, GRIS)
+                ui.pastille(e.get("categorie", "LOGIQUE").upper(), SAFE_X0, 360, col, 1.0, 30)
+                ui.karaoke(e["question"], SAFE_X0, 450, 44 if len(e["question"]) < 90 else 40, SAFE_X1 - SAFE_X0, 1.0)
+                self.visuel(cr, ui, e, 980)
+                ui.karaoke("Écris ta réponse en commentaire AVANT de glisser.", SAFE_X0, GROUND + 90, 38, SAFE_X1 - SAFE_X0, 1.0, on=GOLD)
+
+            def reponse(cr, ui, k=k, e=e, col=col):
+                pagination(ui, 3 + 2 * k, N); ui.txt(f"RÉPONSE {k + 1}", SAFE_X0, 300, 40, GOLD)
+                ui.karaoke(e["reponse"], SAFE_X0, 400, 64, SAFE_X1 - SAFE_X0, 1.0, on=col)
+                self.visuel(cr, ui, e, 980, reponse=True)
+                ui.karaoke(e["explication"], SAFE_X0, GROUND + 80, 34, SAFE_X1 - SAFE_X0, 1.0)
+            out += [enigme, reponse]
+
+        def abonne(cr, ui):
+            projecteur(cr, 330, GOLD, 0.8, 240, T); inspecteur(cr, 330, 1, T, 1.0, geste=1.0); pagination(ui, N, N)
+            ui.txt(c.get("score", "COMBIEN SUR 3 ?"), SAFE_X0, 320, 56, WHITE)
+            ui.karaoke("Des énigmes de plus en plus dures, chaque jour.", SAFE_X0, 420, 40, SAFE_X1 - SAFE_X0, 1.0, on=GOLD)
+            ui.pastille("ABONNE-TOI", 470, 700, GOLD, 1.0, 46); fleche_droite(cr, 600, 760, 870, 975, GOLD)
+            ui.karaoke("Et écris ton score en commentaire.", SAFE_X0, GROUND + 90, 40, SAFE_X1 - SAFE_X0, 1.0)
+        out.append(abonne)
+        return out
+
+
 def main(src):
     c = json.load(open(src)); dossier = src[:-5]; os.makedirs(dossier, exist_ok=True)
-    car = Carrousel(c)
+    car = CarrouselEnigmes(c) if c.get("type") == "enigmes" else Carrousel(c)
     for k, f in enumerate(car.slides(), 1):
         rendu(f).save(f"{dossier}/{k:02d}.png"); print(f"{dossier}/{k:02d}.png")
 
