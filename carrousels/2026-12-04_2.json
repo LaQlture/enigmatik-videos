@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-04",
+ "numero": 2,
+ "serie": "ENQUÊTE EN IMAGES N°2",
+ "decor": "train",
+ "accroche": "Un portefeuille volé dans le TGV. Trois voyageurs. Un menteur.",
+ "contexte": "TGV Lyon-Paris, aucun arrêt avant Paris. Vers 15 h, dans la voiture 8, un portefeuille disparaît d'un manteau. Le voleur est forcément l'un des trois.",
+ "regle": "Un seul des trois ment. Attention aux apparences.",
+ "suspects": [
+  {
+   "acc": "controleur",
+   "nom": "Le contrôleur",
+   "action": "montre",
+   "dit": "Je suis passé dans la voiture 8 à 15 h. La voyageuse dormait."
+  },
+  {
+   "acc": "musicien",
+   "nom": "Le musicien",
+   "action": "tabouret",
+   "dit": "J'ai joué de la guitare tout le trajet. À 15 h, j'ai vu le contrôleur passer."
+  },
+  {
+   "acc": "voyageuse",
+   "nom": "La voyageuse",
+   "action": "tabouret",
+   "dit": "Je n'ai pas fermé l'œil. Et à 15 h, le contrôleur n'est jamais passé."
+  }
+ ],
+ "coupable": 2,
+ "explication": "Teste chaque cas : si le contrôleur ou le musicien mentait, les deux autres se contrediraient sur le passage de 15 h. Seul cas possible : la voyageuse ment. Elle faisait semblant de dormir.",
+ "legende": "Enquête en images n°2 🔍 Un portefeuille disparaît dans un TGV… Un seul voyageur ment. Écris son nom AVANT de glisser 👉 #enquete #enigme #detective #mystere #fyp",
+ "lieu": "LE TGV"
+}

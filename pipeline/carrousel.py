@@ -57,7 +57,7 @@ class Carrousel:
         def couverture(cr, ui):
             fond_decor(cr, self.decor, T); projecteur(cr, 480, ROUGE, 0.8, 300, T)
             px, py = objet(cr, self.decor, 480, "disparu", T); inspecteur(cr, 170, 1, T, 0.9)
-            ui.txt(f"{c.get('serie', 'ENQUÊTE EN IMAGES')}  //  {NOMS_DECOR.get(self.decor, '')}", SAFE_X0, 285, 26, GRIS)
+            ui.txt(f"{c.get('serie', 'ENQUÊTE EN IMAGES')}  //  {c.get('lieu', NOMS_DECOR.get(self.decor, ''))}", SAFE_X0, 285, 26, GRIS)
             y = 370
             for k, phr in enumerate([p for p in re.split(r"(?<=[.!?])\s+", c["accroche"]) if p][:3]):
                 y = ui.karaoke(phr, SAFE_X0, y, 64 if k == 0 else 46, SAFE_X1 - SAFE_X0, 1.0, on=WHITE if k == 0 else (1.0, 0.86, 0.5)) + 10
