@@ -230,7 +230,7 @@ Lien public **épinglé au commit** : `https://raw.githubusercontent.com/LaQltur
 → vérifier `curl -sIL -o /dev/null -w "%{http_code}"` = 200.
 
 ## 7. Programmer sur Buffer
-**Attention :** les carrousels d'énigmes ne passent plus par Buffer (envoyés à l'utilisateur la veille, voir CARROUSELS.md).
+**Attention :** les carrousels d'énigmes ne passent plus par Buffer (rappels Buffer « notification » à 8 h, voir CARROUSELS.md).
 Si d'anciens posts à images traînent sur enigmatik.1, ils ne comptent pas : seule une VIDÉO prévue à 12 h veut dire que la vidéo du jour est déjà programmée.
 **Short déjà publié ?** Si le JSON du jour contient `"youtube_publie"`, la vidéo est DÉJÀ sur YouTube : programmer
 seulement TikTok, ne PAS créer de post YouTube (ni le « réparer » s'il manque dans Buffer pour ce jour).
