@@ -189,6 +189,8 @@ et l'écran final (allongé tout seul, sans voix, pour atteindre 62 s) sont auto
 la réponse directement. Texte à faire lire : `python3 pipeline/enquete_stick.py contenu/<date>_enquete.json --texte`
 
 ## 3. La voix (ElevenLabs, une seule prise)
+**Déjà fait ?** Si le JSON du jour contient déjà `"audio"` et `"mots"` et que les fichiers existent dans `contenu/voix/`,
+NE PAS régénérer la voix (crédits). Si `videos/<date>_enquete.mp4` existe aussi, ne pas refaire la vidéo : passer à l'étape 5.
 1. `creative_generate_speech` : `prompt` = le texte à faire lire (exactement), `model_id: eleven_v4`,
    `voice_id: eaGBbHXreemvYFjnRcMw` (Tomas), `generations_count: 1`. **Ne jamais relancer une génération réussie.**
    Si l'erreur dit que les générations sont occupées (rien n'est facturé) : `sleep 180` puis une seule nouvelle tentative.

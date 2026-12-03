@@ -105,5 +105,7 @@
    "qui": 2,
    "texte": "Touriste : « Au bar, sans bouger de mon tabouret. »"
   }
- ]
+ ],
+ "audio": "voix/2026-12-04_enquete.mp3",
+ "mots": "voix/2026-12-04_enquete_mots.json"
 }
