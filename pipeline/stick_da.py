@@ -257,14 +257,14 @@ def etiquette(im, s, x, y, col, a=1.0, size=30):
 
 # ---------------------------------------------------------------- image finale (grain + vignette)
 _rng = np.random.default_rng(7)
-GRAIN = [(_rng.normal(0, 5.5, (H, W, 1))).astype(np.float32) for _ in range(4)]
+GRAIN = [(_rng.normal(0, 4.0, (H, W, 1))).astype(np.float32) for _ in range(4)]
 yy, xx = np.mgrid[0:H, 0:W]
 VIGNETTE = (1 - 0.55 * np.clip(((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H * 0.55) / (H * 0.62)) ** 2, 0, 1))[..., None].astype(np.float32)
 
 
 def finir(surf, im_txt, i):
     a = np.ndarray((H, W, 4), np.uint8, surf.get_data())[..., [2, 1, 0]].astype(np.float32)
-    a = a * VIGNETTE + GRAIN[i % 4]
+    a = a * VIGNETTE + GRAIN[0]                                       # grain fixe : fichier 10 fois plus léger
     base = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
     base.alpha_composite(im_txt)
     return base.convert("RGB").tobytes()
@@ -376,7 +376,7 @@ def main():
     for nom, fn, d in SCENES:
         p = f"{tmp}/{nom}.mp4"; part = p + ".part.mp4"; nf = int(round(d * FPS))
         ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-                               "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", part], stdin=subprocess.PIPE)
+                               "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", part], stdin=subprocess.PIPE)
         for i in range(nf): ff.stdin.write(frame(fn, i / FPS, i))
         ff.stdin.close(); assert ff.wait() == 0; os.replace(part, p); parts.append(p)
         if nom == "clochette": marques += [("ding", t_abs + ts) for ts in T_SON]
