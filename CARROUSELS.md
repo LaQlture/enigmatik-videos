@@ -1,32 +1,76 @@
-# Carrousels photo TikTok Enigmatik — 2 par jour, sans voix (aucun crédit ElevenLabs)
+# Carrousels photo TikTok Enigmatik — 2 par jour, ÉNIGMES, sans voix (aucun crédit ElevenLabs)
 
-Décidé le 03/12 : 2 carrousels « enquête en images » par jour pour gagner des abonnés en attendant la monétisation.
-Ils sont programmés dans Buffer en **RAPPEL** (`schedulingType: "notification"`) à **8 h 00** (heure de Paris) le
-lendemain : l'utilisateur reçoit la notification, choisit la musique et publie lui-même quand il veut.
-TikTok « enigmatik.1 » SEULEMENT — jamais YouTube, jamais la.qlture.
+Décidé le 03/12 : 2 carrousels par jour pour gagner des abonnés en attendant la monétisation.
+**Les carrousels sont des ÉNIGMES** (3 énigmes + leurs réponses). Les ENQUÊTES restent en VIDÉO uniquement — jamais
+d'enquête en carrousel.
+Programmés dans Buffer en **RAPPEL** (`schedulingType: "notification"`) à **8 h 00** (heure de Paris) le lendemain :
+l'utilisateur reçoit la notification, choisit la musique et publie lui-même. TikTok « enigmatik.1 » SEULEMENT —
+jamais YouTube, jamais la.qlture.
+
+## Format (validé le 03/12) — 8 images
+1. couverture (inspecteur + gros « ? » + accroche) → 2. énigme 1 → 3. réponse 1 → 4. énigme 2 → 5. réponse 2
+→ 6. énigme 3 → 7. réponse 3 → 8. « Combien sur 3 ? » + abonne-toi.
+Modèles : `carrousels/2026-12-04_1.json` et `carrousels/2026-12-04_2.json` (`"type": "enigmes"`).
 
 ## Chaque soir (tâche « Carrousels Enigmatik »)
 1. Date cible = demain (Paris). Si Buffer a déjà 2 posts à images prévus demain sur enigmatik.1 → ne rien faire.
-2. Écrire 2 énigmes dans `carrousels/<date>_1.json` et `carrousels/<date>_2.json` (modèle : `carrousels/2026-12-04_1.json`).
-   - **Niveau TRÈS DIFFICILE**, mêmes règles que les enquêtes vidéo (AUTOMATISATION.md, 2B) : « un seul ment », aucun
-     témoignage faux pris seul, le menteur n'est jamais disculpé par les témoignages vrais, une fausse piste qui trompe
-     l'intuition, solution UNIQUE vérifiée en python (tester chaque suspect comme menteur).
-   - Varier les mécanismes : contradictions croisées, comptage (sonneries, entrées/sorties, marches…), heures qui se
-     recoupent, faux sommeil / fausse absence, objets déplacés… Jamais deux fois le même mécanisme le même jour.
-   - Jamais en doublon avec `historique_carrousels.json` ni avec `historique_enquetes.json` (objet + décor + mécanisme).
-   - 2 décors différents (hotel, boulangerie, musee, train, bateau), différents de l'enquête vidéo du même jour si possible.
-   - Place du coupable tirée au sort (`coupable` = 0, 1 ou 2), pas la même que le carrousel précédent.
-   - Champs : `serie` (« ENQUÊTE EN IMAGES N°X », X = `numeros.json` → `carrousel` + 1, puis + 2), `lieu` (court, ex.
-     « LE TGV »), `accroche` (2-3 phrases courtes), `contexte` (≤ 230 caractères), `regle`, 3 `suspects`
-     (`acc`, `nom`, `action`, `dit` ≤ 110 caractères), `coupable`, `explication` (≤ 170 caractères, tient en 3 lignes),
-     `legende` (« Enquête en images n°X 🔍 … Écris son nom AVANT de glisser 👉 » + 5 hashtags MAX, « n° » jamais « #X »).
-3. `python3 pipeline/carrousel.py carrousels/<date>_<n>.json` → 8 images. Ouvrir avec Read 01, 03, 06 et 07 de chaque
-   carrousel : texte lisible, rien de coupé, rien sous la légende TikTok (bas de l'image) ni sous les boutons à droite.
-4. Mettre à jour `historique_carrousels.json` et `numeros.json`, puis `git add carrousels historique_carrousels.json
-   numeros.json && git commit && git -c push.negotiate=true push origin main`. Liens épinglés au commit :
+2. Écrire 2 carrousels `carrousels/<date>_1.json` et `carrousels/<date>_2.json`, 3 énigmes chacun.
+   - **Difficulté croissante** dans chaque carrousel : énigme 1 faisable (accroche), énigme 2 piège d'intuition,
+     énigme 3 vraiment dure (la plupart échouent). Jamais d'énigme « d'enfant ».
+   - **3 catégories différentes par carrousel**, à varier entre :
+     `Allumettes` (visuel `allumettes`), `Suite` (visuel `suite`), `Logique` / `Devinette` / `Calcul` / `Piège`
+     (sans visuel : `visuel` absent → l'inspecteur qui réfléchit).
+   - **Allumettes** : `{"type":"allumettes","expr":"8+3-4=0","solution":"9+3-4=8","deplacee":[indice, segment]}`
+     (chiffres 7 segments a-g, `+` = h+v, `-` = h). `deplacee` = caractère et segment où l'allumette ARRIVE (doré).
+     **Obligatoire** : vérifier avec le solveur (ci-dessous) que l'équation de départ est fausse et qu'il existe
+     **UNE SEULE** solution en déplaçant une allumette.
+   - **Suite** : `{"type":"suite","termes":[...,"?"],"solution":[...]}` — règle unique et vérifiée en python
+     (calculer chaque terme). Termes > 3 caractères → affichage en colonne automatiquement (6 termes max).
+   - Logique / devinette : une seule réponse défendable ; vérifier le raisonnement (calcul en python si chiffré).
+   - **Anti-doublon** : jamais une énigme déjà dans `historique_carrousels.json` NI dans `historique.json` (anciens
+     quiz vidéo : machines, escargot, raquette/balle, train/tunnel, père de Marie, doubler le 2e, etc.), ni une
+     simple variante chiffrée de l'une d'elles.
+   - Textes : `question` ≤ 150 caractères, `reponse` courte (≤ 20 caractères), `explication` ≤ 150 caractères
+     (3 lignes max), `categorie` 1 mot. `accroche` : 2 phrases courtes, jamais de « x % des gens ».
+   - `serie` : « ÉNIGMES N°X » (X = `numeros.json` → `carrousel` + 1, puis + 2), `score` : « COMBIEN SUR 3 ? ».
+   - `legende` : « Énigmes n°X 🧠 … Ton score en commentaire 👇 » + **5 hashtags MAX** (ex. #enigme #cassetete
+     #logique #defi #fyp). Toujours « n°X », jamais « #X ».
+3. `python3 pipeline/carrousel.py carrousels/<date>_<n>.json` → 8 images. Ouvrir avec Read une planche réduite des
+   8 images de chaque carrousel : texte lisible, rien qui se chevauche, rien de coupé, rien sous y ≈ 1560 ni à
+   droite de x 890 entre y 930 et 1600 (boutons TikTok).
+4. Mettre à jour `historique_carrousels.json` (date, numero, type enigmes, pour chaque énigme : categorie, cle, reponse)
+   et `numeros.json` (`carrousel`), puis `git add -A carrousels historique_carrousels.json numeros.json && git commit
+   && git -c push.negotiate=true push origin main`. Liens épinglés au commit :
    `https://raw.githubusercontent.com/LaQlture/enigmatik-videos/<commit>/carrousels/<date>_<n>/01.png` … `08.png`
    → vérifier un code 200 pour chaque image.
 5. Buffer `create_post` pour chaque carrousel : `channelId` d'enigmatik.1 (6b08d5d08541f09ecbb9b47c),
    `schedulingType: "notification"`, `mode: "customScheduled"`, `dueAt: <date>T08:00:00+01:00` (+02:00 l'été),
    `text` = la légende, `assets` = les 8 images dans l'ordre (`{"image": {"url": …, "metadata": {"altText": …}}}`).
-6. Résumé : les 2 titres, et pour chacun la RÉPONSE (à épingler en commentaire après publication si besoin).
+6. Résumé : pour chaque carrousel, les 3 énigmes et leurs réponses (une ligne chacune).
+
+## Solveur allumettes (à coller dans /tmp/solve.py)
+```python
+SEG = {"0":"abcdef","1":"bc","2":"abged","3":"abgcd","4":"fgbc","5":"afgcd","6":"afgedc","7":"abc","8":"abcdefg","9":"abcdfg","+":"hv","-":"h"}
+INV = {frozenset(v): k for k, v in SEG.items()}
+def ok(e):
+    l, r = e.split("=")
+    try: return eval(l) == int(r)
+    except Exception: return False
+def moves(e):
+    out = []
+    for i, ch in enumerate(e):
+        if ch == "=": continue
+        for s in SEG[ch]:
+            rem = frozenset(SEG[ch]) - {s}
+            if rem not in INV: continue
+            e1 = e[:i] + INV[rem] + e[i+1:]
+            for j, c2 in enumerate(e1):
+                if c2 == "=": continue
+                for t in "abcdefghv":
+                    add = frozenset(SEG[c2]) | {t}
+                    if t in SEG[c2] or add not in INV: continue
+                    e2 = e1[:j] + INV[add] + e1[j+1:]
+                    if ok(e2): out.append((e2, j, t))
+    return out
+# garder seulement si not ok(expr) et len(set(m[0] for m in moves(expr))) == 1 ; deplacee = [j, t]
+```
